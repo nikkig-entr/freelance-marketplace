@@ -190,7 +190,7 @@ export function PricingPage() {
 
             {/* Monumental Headline - Constrained display, no clipping */}
             <h1
-              className="font-['Syne'] font-extrabold text-white uppercase tracking-[-0.03em] leading-[0.92] text-[clamp(2.2rem,5.8vw,6rem)] break-words max-w-full mb-6"
+              className="font-['Syne'] font-extrabold uppercase text-2xl sm:text-4xl lg:text-5xl tracking-tight leading-[1.05] break-normal max-w-full mb-6 text-white"
               style={{
                 opacity: isVisible ? 1 : 0,
                 transform: isVisible ? 'translateY(0)' : 'translateY(30px)',

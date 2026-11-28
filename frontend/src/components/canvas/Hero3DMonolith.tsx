@@ -89,16 +89,16 @@ export function Hero3DMonolith({
     camera.lookAt(0, 0.25, 0);
     cameraRef.current = camera;
 
-    // Controlled architectural lighting - NO RoomEnvironment, NO clearcoat
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
+    // Controlled architectural lighting - shaded brushed steel/concrete
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
     scene.add(ambientLight);
 
-    const dirLight1 = new THREE.DirectionalLight(0xffffff, 2.2);
-    dirLight1.position.set(5, 7, 6);
+    const dirLight1 = new THREE.DirectionalLight(0xffffff, 2.8);
+    dirLight1.position.set(6, 8, 7);
     scene.add(dirLight1);
 
-    const dirLight2 = new THREE.DirectionalLight(0xffffff, 1.4);
-    dirLight2.position.set(-5, -4, 4);
+    const dirLight2 = new THREE.DirectionalLight(0xffffff, 1.6);
+    dirLight2.position.set(-6, -4, 5);
     scene.add(dirLight2);
 
     // Monolith group - centered at (0, 0.25, 0)
@@ -107,11 +107,11 @@ export function Hero3DMonolith({
     scene.add(monolith);
     monolithRef.current = monolith;
 
-    // Materials - Dark matte obsidian
+    // Materials - Shaded architectural brushed steel/concrete
     const slabMaterial = new THREE.MeshStandardMaterial({
-      color: 0x1e1e1e,
-      roughness: 0.45,
-      metalness: 0.55,
+      color: 0x6e6e6e,
+      roughness: 0.35,
+      metalness: 0.45,
     });
 
     const edgeMaterial = new THREE.LineBasicMaterial({

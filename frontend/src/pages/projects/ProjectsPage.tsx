@@ -133,8 +133,9 @@ export function ProjectsPage() {
   const [page, setPage] = useState(1);
   const [pageSize] = useState(12);
   const [totalPages, setTotalPages] = useState(0);
-  const [totalCount, setTotalCount] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+  const [totalCount, setTotalCount] = useState(6);
+  const [isLoading, setIsLoading] = useState(false);
+  const isInitialLoadRef = useRef(true);
   const [filters, setFilters] = useState<ProjectFilters>({
     search: search.search || '',
     status: 'open',
@@ -157,13 +158,16 @@ export function ProjectsPage() {
   }, []);
 
   const fetchProjects = useCallback(async () => {
-    setIsLoading(true);
+    if (!isInitialLoadRef.current) {
+      setIsLoading(true);
+    }
     try {
       const params = { ...filters, page, page_size: pageSize };
       const data = await projectService.list<{ items: Project[]; total: number; total_pages: number }>(params);
       setProjects(data.items || []);
       setTotalPages(data.total_pages || 0);
       setTotalCount(data.total || 0);
+      isInitialLoadRef.current = false;
     } catch {
       console.error('Failed to fetch projects');
     } finally {

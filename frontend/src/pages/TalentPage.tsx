@@ -152,8 +152,9 @@ export function TalentPage() {
   const [page, setPage] = useState(1);
   const [pageSize] = useState(12);
   const [totalPages, setTotalPages] = useState(0);
-  const [totalCount, setTotalCount] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+  const [totalCount, setTotalCount] = useState(6);
+  const [isLoading, setIsLoading] = useState(false);
+  const isInitialLoadRef = useRef(true);
   const [filters, setFilters] = useState<TalentFilters>({
     search: search.search || '',
     role: 'freelancer',
@@ -176,13 +177,16 @@ export function TalentPage() {
   }, []);
 
   const fetchTalent = useCallback(async () => {
-    setIsLoading(true);
+    if (!isInitialLoadRef.current) {
+      setIsLoading(true);
+    }
     try {
       const params = { ...filters, page, page_size: pageSize };
       const data = await userService.listTalent<{ items: User[]; total: number; total_pages: number }>(params);
       setTalent(data.items || []);
       setTotalPages(data.total_pages || 0);
       setTotalCount(data.total || 0);
+      isInitialLoadRef.current = false;
     } catch {
       console.error('Failed to fetch talent');
     } finally {

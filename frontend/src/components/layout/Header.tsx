@@ -90,7 +90,7 @@ export function Header() {
 
   if (isLoading) {
     return (
-      <header className="h-16 border-b border-white/15 bg-[var(--color-bg)]/90 backdrop-blur-[var(--glass-blur)] fixed top-0 left-0 right-0 z-40">
+      <header className="h-16 border-b border-white/15 bg-[#050505] fixed top-0 left-0 right-0 z-40">
         <div className="container h-full flex items-center justify-center">
           <div className="w-8 h-8 border-2 border-white/15 border-t-white animate-spin" />
         </div>
@@ -100,11 +100,11 @@ export function Header() {
 
   return (
     <header
-      className={`h-16 border-b fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+      className={`h-16 border-b fixed top-0 left-0 right-0 z-40 transition-all duration-300 bg-[#050505] border-b border-white/15 ${
         isScrolled
           ? 'bg-[var(--color-bg)]/95 backdrop-blur-[var(--glass-blur-strong)] border-[var(--color-border)] shadow-[var(--shadow-md)]'
-          : 'bg-[var(--color-bg)]/60 backdrop-blur-[var(--glass-blur)] border-[var(--color-border)]'
-      }`}
+          : ''}
+      `}
       style={{ willChange: 'transform, box-shadow' }}
     >
       <div className="container h-full">
@@ -304,7 +304,7 @@ export function Header() {
       {isMobileMenuOpen && (
         <div
           id="mobile-drawer"
-          className="md:hidden fixed inset-0 z-50 bg-[var(--color-bg)] animate-in"
+          className="md:hidden fixed inset-0 z-50 bg-[#050505] animate-in"
           role="dialog"
           aria-modal="true"
           aria-label="Navigation menu"

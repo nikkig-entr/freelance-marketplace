@@ -123,22 +123,6 @@ export function SliceStripGallery() {
 
   const activeSlide = useMemo(() => SLIDES[activeIdx ?? 0], [activeIdx]);
 
-  // Compute width for each slice based on active state and viewport
-  const getSliceWidth = (index: number) => {
-    if (isMobile) {
-      // Mobile: 5 slices visible
-      if (activeIdx === null) {
-        return '20%'; // 5 * 20% = 100%
-      }
-      return index === activeIdx ? '52%' : '12%'; // 52% + 4 * 12% = 100%
-    }
-    // Desktop: 8 slices
-    if (activeIdx === null) {
-      return '12.5%'; // 8 * 12.5% = 100%
-    }
-    return index === activeIdx ? '44%' : '8%'; // 44% + 7 * 8% = 100%
-  };
-
   // Only render the appropriate number of slices for mobile
   const visibleSlides = isMobile ? SLIDES.slice(0, 5) : SLIDES;
 
@@ -197,16 +181,15 @@ export function SliceStripGallery() {
         </div>
       </div>
 
-      {/* Pure, Text-Free Vertical Slices — Percentage Width Accordion */}
+      {/* Pure, Text-Free Vertical Slices — Pure CSS Flexbox Accordion */}
       <div
-        className="flex w-full h-[300px] sm:h-[380px] md:h-[460px] overflow-hidden"
+        className="flex w-full h-[300px] sm:h-[380px] md:h-[460px] gap-1.5 overflow-hidden"
         role="list"
         aria-label="Architectural discipline slices"
         onMouseLeave={handleStripMouseLeave}
       >
         {visibleSlides.map((item, index) => {
           const isActive = activeIdx === index;
-          const computedWidth = getSliceWidth(index);
 
           return (
             <motion.button
@@ -214,10 +197,10 @@ export function SliceStripGallery() {
               type="button"
               onMouseEnter={() => handleSliceMouseEnter(index)}
               onClick={() => handleSliceClick(index)}
-              className="shrink-0 h-full overflow-hidden relative cursor-pointer p-0 border-0 bg-[#0D0D0D] focus:outline-none"
+              className="min-w-0 h-full overflow-hidden relative cursor-pointer p-0 border-0 bg-[#0D0D0D] focus:outline-none"
               style={{
-                width: computedWidth,
-                transition: 'width 620ms cubic-bezier(0.16, 1, 0.3, 1)',
+                flex: activeIdx === null ? '1 1 0%' : activeIdx === index ? '4.5 1 0%' : '0.7 1 0%',
+                transition: 'flex 550ms cubic-bezier(0.22, 1, 0.36, 1)',
                 borderRight: index === visibleSlides.length - 1 ? 'none' : '6px solid #050505',
               }}
               role="listitem"

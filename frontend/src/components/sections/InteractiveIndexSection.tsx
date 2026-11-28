@@ -88,117 +88,128 @@ export function InteractiveIndexSection() {
           </h2>
         </div>
 
-        {/* Desktop hover preview container - right side */}
-        <div className="hidden lg:flex items-center justify-end w-[360px] xl:w-[420px] shrink-0 pointer-events-none absolute top-0 right-8 lg:right-12 h-full z-10">
-          <AnimatePresence mode="wait">
-            {hoveredIndex !== null && (
-              <motion.div
-                key={hoveredIndex}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{
-                  opacity: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
-                  scale: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
-                }}
-                className="w-full aspect-[16/10] overflow-hidden border border-white/20 bg-[#0D0D0D]"
-                style={{ willChange: 'transform, opacity' }}
-              >
-                <CinemaMedia
-                  src={indexItems[hoveredIndex].image}
-                  aspectRatio={16 / 10}
-                  className="w-full h-full rounded-none object-cover grayscale contrast-125"
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+        {/* Desktop: Flex row with left rows + right preview */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
+          {/* Left: Interactive Rows */}
+          <div className="flex-1 w-full">
+            {/* Full-bleed hairline-divided rows */}
+            <div className="relative">
+              {indexItems.map((item, index) => {
+                const isAdjacentHovered = hoveredIndex !== null && hoveredIndex !== index;
+                const isMobileExpanded = mobileExpandedIndex === index;
+                const isLast = index === indexItems.length - 1;
+                const isDesktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
 
-        {/* Full-bleed hairline-divided rows */}
-        <div className="relative">
-          {indexItems.map((item, index) => {
-            const isAdjacentHovered = hoveredIndex !== null && hoveredIndex !== index;
-            const isMobileExpanded = mobileExpandedIndex === index;
-            const isLast = index === indexItems.length - 1;
-            const isDesktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
-
-            return (
-              <motion.div
-                key={item.id}
-                className="relative group"
-                style={{
-                  opacity: isAdjacentHovered ? 0.2 : 1,
-                  transition: 'opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
-                }}
-                onMouseEnter={() => {
-                  if (window.matchMedia('(pointer: fine)').matches) {
-                    setHoveredIndex(index);
-                    setMobileExpandedIndex(null);
-                  }
-                }}
-                onMouseLeave={() => {
-                  if (window.matchMedia('(pointer: fine)').matches) {
-                    setHoveredIndex(null);
-                  }
-                }}
-                onClick={() => {
-                  if (!window.matchMedia('(pointer: fine)').matches) {
-                    setMobileExpandedIndex((prev) => (prev === index ? null : index));
-                    setHoveredIndex(null);
-                  }
-                }}
-              >
-                {/* Row Content */}
-                <Link
-                  to={item.href}
-                  className="flex items-center justify-between w-full py-8 md:py-10 border-t border-white/15 last:border-b border-white/15 transition-colors hover:bg-white/5"
-                >
-                  {/* Left: Number + Title + Subtitle */}
-                  <div className="flex flex-col gap-3 md:gap-4 min-w-0 pr-8 md:pr-12">
-                    <span className="font-mono text-xs text-neutral-400 tracking-widest uppercase">
-                      {item.number}
-                    </span>
-                    <DualLayerTextRoll
-                      index={item.number}
-                      className="font-['Syne'] font-extrabold uppercase tracking-[-0.02em] leading-[0.95] text-white text-[clamp(1.5rem,3vw,2.5rem)]"
+                return (
+                  <motion.div
+                    key={item.id}
+                    className="relative group"
+                    style={{
+                      opacity: isAdjacentHovered ? 0.2 : 1,
+                      transition: 'opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+                    }}
+                    onMouseEnter={() => {
+                      if (window.matchMedia('(pointer: fine)').matches) {
+                        setHoveredIndex(index);
+                        setMobileExpandedIndex(null);
+                      }
+                    }}
+                    onMouseLeave={() => {
+                      if (window.matchMedia('(pointer: fine)').matches) {
+                        setHoveredIndex(null);
+                      }
+                    }}
+                    onClick={() => {
+                      if (!window.matchMedia('(pointer: fine)').matches) {
+                        setMobileExpandedIndex((prev) => (prev === index ? null : index));
+                        setHoveredIndex(null);
+                      }
+                    }}
+                  >
+                    {/* Row Content */}
+                    <Link
+                      to={item.href}
+                      className="flex items-center justify-between w-full py-8 md:py-10 border-t border-white/15 last:border-b border-white/15 transition-colors hover:bg-white/5"
                     >
-                      {item.title}
-                    </DualLayerTextRoll>
-                    <p className="font-['Instrument_Serif'] italic font-light text-neutral-400 leading-relaxed tracking-[0.01em] text-[clamp(0.875rem,1.2vw,1rem)] max-w-[480px]">
-                      {item.subtitle}
-                    </p>
-                  </div>
-                </Link>
-
-                {/* Mobile expanded preview - tap to reveal */}
-                <AnimatePresence mode="wait">
-                  {!isDesktop && isMobileExpanded && (
-                    <motion.div
-                      key={`mobile-preview-${index}`}
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                      className="mt-6 border-t border-white/15 pt-6 overflow-hidden min-h-[44px]"
-                    >
-                      <div className="aspect-[16/9] w-full">
-                        <CinemaMedia
-                          src={item.image}
-                          aspectRatio={16 / 9}
-                          className="w-full h-full rounded-none object-cover grayscale contrast-125"
-                        />
+                      {/* Left: Number + Title + Subtitle */}
+                      <div className="flex flex-col gap-3 md:gap-4 min-w-0 pr-8 md:pr-12">
+                        <span className="font-mono text-xs text-neutral-400 tracking-widest uppercase">
+                          {item.number}
+                        </span>
+                        <DualLayerTextRoll
+                          index={item.number}
+                          className="font-['Syne'] font-extrabold uppercase tracking-[-0.02em] leading-[0.95] text-white text-[clamp(1.5rem,3vw,2.5rem)]"
+                        >
+                          {item.title}
+                        </DualLayerTextRoll>
+                        <p className="font-['Instrument_Serif'] italic font-light text-neutral-400 leading-relaxed tracking-[0.01em] text-[clamp(0.875rem,1.2vw,1rem)] max-w-[480px]">
+                          {item.subtitle}
+                        </p>
                       </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                    </Link>
 
-                {/* Bottom hairline for last row */}
-                {isLast && (
-                  <div className="border-b border-white/15" />
-                )}
-              </motion.div>
-            );
-          })}
+                    {/* Mobile expanded preview - tap to reveal */}
+                    <AnimatePresence mode="wait">
+                      {!isDesktop && isMobileExpanded && (
+                        <motion.div
+                          key={`mobile-preview-${index}`}
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                          className="mt-6 border-t border-white/15 pt-6 overflow-hidden min-h-[44px]"
+                        >
+                          <div className="aspect-[16/9] w-full">
+                            <CinemaMedia
+                              src={item.image}
+                              aspectRatio={16 / 9}
+                              className="w-full h-full rounded-none object-cover grayscale contrast-125"
+                            />
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    {/* Bottom hairline for last row */}
+                    {isLast && (
+                      <div className="border-b border-white/15" />
+                    )}
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right: Preview Container - Desktop only */}
+          <div className="hidden lg:flex items-center justify-center w-[380px] xl:w-[440px] aspect-[16/10] shrink-0 overflow-hidden bg-[#0D0D0D] border border-white/15">
+            <AnimatePresence mode="wait">
+              {hoveredIndex !== null ? (
+                <motion.div
+                  key={hoveredIndex}
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{
+                    opacity: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
+                    scale: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+                  }}
+                  className="w-full h-full overflow-hidden"
+                  style={{ willChange: 'transform, opacity' }}
+                >
+                  <CinemaMedia
+                    src={indexItems[hoveredIndex].image}
+                    aspectRatio={16 / 10}
+                    className="w-full h-full rounded-none object-cover grayscale contrast-125"
+                  />
+                </motion.div>
+              ) : (
+                <div
+                  className="w-full h-full opacity-0 scale-95 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  style={{ willChange: 'transform, opacity' }}
+                />
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
     </section>

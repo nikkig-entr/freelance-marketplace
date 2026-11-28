@@ -107,8 +107,8 @@ export function LoginPage() {
         </div>
       </div>
 
-      {/* Right Side - Form - HIGH-CONTRAST INVERTED: White bg, Black text */}
-      <div className="flex-1 flex items-center justify-center p-6 lg:p-12 min-h-[100dvh] lg:min-h-auto bg-white overflow-y-auto">
+      {/* Right Side - Form - DARK THEME: #050505 bg, white text */}
+      <div className="flex-1 flex items-center justify-center p-6 lg:p-12 min-h-[100dvh] lg:min-h-auto bg-[#050505] text-white overflow-y-auto">
         <div className="w-full max-w-md"
           style={{
             opacity: isVisible ? 1 : 0,
@@ -118,16 +118,16 @@ export function LoginPage() {
         >
           <div className="mb-10 lg:mb-12">
             <Link to="/" className="inline-flex items-center gap-2 mb-8">
-              <span className="font-mono text-xs tracking-[0.25em] uppercase text-[#050505]">
+              <span className="font-mono text-xs tracking-[0.25em] uppercase text-white">
                 FREELANCEHUB
               </span>
             </Link>
-            <h1 className="font-['Syne'] font-extrabold text-[#050505] uppercase tracking-[-0.03em] leading-[0.92] text-[clamp(2.2rem,5.8vw,6rem)] break-words max-w-full mb-4">
+            <h1 className="font-['Syne'] font-extrabold text-white uppercase tracking-[-0.03em] leading-[0.92] text-[clamp(2.2rem,5.8vw,6rem)] break-words max-w-full mb-4">
               <span>Sign</span>
               <br />
               <span>in</span>
             </h1>
-            <SplitTextReveal splitBy="words" className="mt-6 font-['Instrument_Serif'] italic font-light text-[#050505]/50 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.2vw,1.125rem)]">
+            <SplitTextReveal splitBy="words" className="mt-6 font-['Instrument_Serif'] italic font-light text-white/50 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.2vw,1.125rem)]">
               Enter your credentials to access the archive
             </SplitTextReveal>
           </div>
@@ -186,9 +186,9 @@ export function LoginPage() {
           </form>
 
           <div className="mt-10 lg:mt-12 text-center">
-            <p className="text-[#050505]/50">
-              Don&apos;t have an account?&nbsp;
-              <Link to="/register" className="font-medium text-[#050505] hover:underline transition-colors">
+            <p className="text-white/50">
+              Don&apos;t have an account?{' '}
+              <Link to="/register" className="font-medium text-white hover:underline transition-colors">
                 Sign up
               </Link>
             </p>

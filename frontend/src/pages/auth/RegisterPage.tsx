@@ -122,8 +122,8 @@ export function RegisterPage() {
         </div>
       </div>
 
-      {/* Right Side - Form - HIGH-CONTRAST INVERTED: White bg, Black text */}
-      <div className="flex-1 flex items-center justify-center p-6 lg:p-12 min-h-[100dvh] lg:min-h-auto bg-white overflow-y-auto">
+      {/* Right Side - Form - DARK THEME: #050505 bg, white text */}
+      <div className="flex-1 flex items-center justify-center p-6 lg:p-12 min-h-[100dvh] lg:min-h-auto bg-[#050505] text-white overflow-y-auto">
         <div className="w-full max-w-md"
           style={{
             opacity: isVisible ? 1 : 0,
@@ -133,15 +133,15 @@ export function RegisterPage() {
         >
           <div className="mb-10 lg:mb-12">
             <Link to="/" className="inline-flex items-center gap-2 mb-8">
-              <span className="font-mono text-xs tracking-[0.25em] uppercase text-[#050505]">
+              <span className="font-mono text-xs tracking-[0.25em] uppercase text-white">
                 FREELANCEHUB
               </span>
             </Link>
-            <h1 className="font-['Syne'] font-extrabold text-[#050505] uppercase tracking-tight leading-[1.02] text-3xl sm:text-4xl xl:text-5xl break-normal max-w-full mb-4">
+            <h1 className="font-['Syne'] font-extrabold text-white uppercase tracking-tight leading-[1.02] text-3xl sm:text-4xl xl:text-5xl break-normal max-w-full mb-4">
               CREATE ACCOUNT
             </h1>
-            <SplitTextReveal splitBy="words" className="font-['Instrument_Serif'] italic font-light text-[#050505]/50 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.2vw,1.125rem)]">
-              Join thousands of architects and designers in the archive
+            <SplitTextReveal splitBy="words" className="font-['Instrument_Serif'] italic font-light text-white/50 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.2vw,1.125rem)]">
+              Join our curated network of designers and architects
             </SplitTextReveal>
           </div>
 
@@ -199,7 +199,7 @@ export function RegisterPage() {
             />
 
             <div>
-              <label className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#050505]/60 block mb-2">Role</label>
+              <label className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/60 block mb-2">Role</label>
               <select
                 {...register('role')}
                 className="w-full min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-white appearance-none focus:outline-none focus:border-white/60 transition-colors text-[16px]"
@@ -208,7 +208,7 @@ export function RegisterPage() {
                 <option value="freelancer">I want to find work (Freelancer)</option>
                 <option value="client">I want to hire talent (Client)</option>
               </select>
-              {errors.role && <p className="font-mono text-[10px] text-[#050505]/60 mt-1" role="alert">{errors.role.message}</p>}
+              {errors.role && <p className="font-mono text-[10px] text-white/60 mt-1" role="alert">{errors.role.message}</p>}
             </div>
 
             <button
@@ -232,9 +232,9 @@ export function RegisterPage() {
           </form>
 
           <div className="mt-10 lg:mt-12 text-center">
-            <p className="text-[#050505]/50">
+            <p className="text-white/50">
               Already have an account?{' '}
-              <Link to="/login" className="font-medium text-[#050505] hover:underline transition-colors">
+              <Link to="/login" className="font-medium text-white hover:underline transition-colors">
                 Sign in
               </Link>
             </p>
