@@ -60,10 +60,6 @@ export function NumericPreloader({
 
   // Staggered curtain retraction animation
   const startCurtainAnimation = useCallback(() => {
-    // Disable pointer events on body as soon as retraction begins
-    if (typeof document !== 'undefined') {
-      document.body.style.pointerEvents = 'none';
-    }
     const curtainStartTime = performance.now();
 
     const animateCurtains = () => {
@@ -109,9 +105,6 @@ export function NumericPreloader({
       return;
     }
 
-    // Block pointer events initially
-    document.body.style.pointerEvents = 'none';
-
     // Start counter animation
     startTimeRef.current = performance.now();
     animationRef.current = requestAnimationFrame(animateCounter);
@@ -140,10 +133,6 @@ export function NumericPreloader({
       if (logoDrawTimer) clearTimeout(logoDrawTimer);
       if (failsafeTimerRef.current) clearTimeout(failsafeTimerRef.current);
       if (unmountTimerRef.current) clearTimeout(unmountTimerRef.current);
-      // Restore pointer events on cleanup
-      if (typeof document !== 'undefined') {
-        document.body.style.pointerEvents = '';
-      }
     };
   }, [animateCounter, setPreloaderComplete, showCurtains, startCurtainAnimation]);
 

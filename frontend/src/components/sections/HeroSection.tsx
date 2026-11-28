@@ -103,7 +103,7 @@ export function HeroSection({ className = '' }: HeroSectionProps) {
       </div>
 
       {/* Layer 3: Bottom Monumental Typography with mix-blend-difference */}
-      <div className="relative z-[2] mix-blend-difference px-4 md:px-8 pb-8 mt-auto w-full pointer-events-none">
+      <div className="relative z-[2] mix-blend-difference px-4 md:px-8 pb-8 mt-auto w-full">
         {/* Line 1: ARCHITECTURAL TALENT - Syne, extrabold, uppercase, zero-clipping */}
         <h1 className="font-['Syne'] font-extrabold uppercase text-[clamp(1.25rem,3.4vw,4.5rem)] leading-[0.94] tracking-[-0.02em] whitespace-nowrap text-white select-none">
           ARCHITECTURAL TALENT
