@@ -3,6 +3,7 @@
 import { Link } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { Hero3DMonolith } from '@/components/canvas/Hero3DMonolith';
+import { SplitTextReveal } from '@/components/ui/SplitTextReveal';
 
 export function HeroSection() {
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -111,9 +112,11 @@ export function HeroSection() {
 
         {/* Bottom hairline bar */}
         <div className="border-t border-white/15 pt-6 mt-6 flex flex-col md:flex-row justify-between items-start md:items-end gap-6 pointer-events-auto">
-          <p className="max-w-md text-sm text-neutral-400 leading-relaxed font-['Instrument_Serif'] italic">
-            Every professional vetted. Every project curated with precision.
-          </p>
+          <SplitTextReveal splitBy="words" className="max-w-md">
+            <p className="text-sm text-neutral-400 leading-relaxed font-['Instrument_Serif'] italic">
+              Every professional vetted. Every project curated with precision.
+            </p>
+          </SplitTextReveal>
           <Link
             to="/projects"
             className="inline-flex items-center justify-center gap-2 border border-white px-6 py-3 font-mono text-xs uppercase tracking-[0.2em] text-white hover:bg-white hover:text-[#050505] transition-all duration-300 min-h-[48px] w-full sm:w-auto"

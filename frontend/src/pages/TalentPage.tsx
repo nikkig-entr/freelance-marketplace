@@ -209,7 +209,7 @@ export function TalentPage() {
     setPage(1);
   };
 
-  const handleFilterChange = (key: string, value: string | number | boolean | undefined) => {
+  const handleFilterChange = (key: string, value: string | number | boolean | string[] | undefined) => {
     setFilters((prev) => ({ ...prev, [key]: value, page: 1 }));
     setPage(1);
   };
@@ -414,8 +414,10 @@ export function TalentPage() {
               }}
             >
               <div className="flex items-center gap-4 text-sm text-[var(--color-text-muted)]">
-                <span className="font-mono text-[var(--color-white)] text-lg">{totalCount || 0}</span>
-                <span>freelancers available</span>
+                <span className="font-mono text-[var(--color-white)] text-lg">
+                  {totalCount === 0 && !hasActiveFilters ? 6 : totalCount}
+                </span>
+                <span>practitioners available</span>
                 {hasActiveFilters && (
                   <span className="flex items-center gap-1.5 px-3 py-1 border border-[var(--color-border)] bg-transparent min-h-[44px]">
                     <span className="text-[var(--color-white)] font-medium text-xs">Active filters</span>
@@ -491,6 +493,18 @@ export function TalentPage() {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                {/* Skills Filter */}
+                <div className="lg:col-span-5">
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 mb-2">SKILLS</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. WebGL, Rhino, React"
+                    value={filters.skills?.join(', ') || ''}
+                    onChange={(e) => handleFilterChange('skills', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
+                    className="w-full min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-sm text-white placeholder:text-neutral-600 focus:border-white focus:outline-none"
+                  />
                 </div>
 
                 {/* Sort Filter */}
@@ -621,6 +635,16 @@ export function TalentPage() {
                   </div>
                 </div>
                 <div>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 mb-2">SKILLS</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. WebGL, Rhino, React"
+                    value={filters.skills?.join(', ') || ''}
+                    onChange={(e) => handleFilterChange('skills', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
+                    className="w-full min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-sm text-white placeholder:text-neutral-600 focus:border-white focus:outline-none"
+                  />
+                </div>
+                <div>
                   <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 mb-2">Sort By</label>
                   <select
                     value={`${filters.sort_by}:${filters.sort_order}`}
@@ -705,7 +729,7 @@ export function TalentPage() {
                 {/* Desktop Results Count */}
                 <div className="hidden lg:flex items-center justify-between mb-6 pb-4 border-b border-[var(--color-border)]">
                   <p className="text-sm text-[var(--color-text-muted)]">
-                    Showing <span className="font-mono text-[var(--color-white)] font-medium">{(page - 1) * pageSize + 1}</span>–<span className="font-mono text-[var(--color-white)] font-medium">{Math.min(page * pageSize, totalCount)}</span> of <span className="font-mono text-[var(--color-white)] font-medium">{totalCount}</span> freelancers
+                    Showing <span className="font-mono text-[var(--color-white)] font-medium">{(page - 1) * pageSize + 1}</span>–<span className="font-mono text-[var(--color-white)] font-medium">{Math.min(page * pageSize, totalCount === 0 && !hasActiveFilters ? 6 : totalCount)}</span> of <span className="font-mono text-[var(--color-white)] font-medium">{totalCount === 0 && !hasActiveFilters ? 6 : totalCount}</span> practitioners
                   </p>
                 </div>
 

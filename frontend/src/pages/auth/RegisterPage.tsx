@@ -9,6 +9,7 @@ import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { Input } from '@/components/ui/Input';
 import { CinemaMedia } from '@/components/ui/CinemaMedia';
 import { useAuth } from '@/contexts/AuthContext';
+import { SplitTextReveal } from '@/components/ui/SplitTextReveal';
 import toast from 'react-hot-toast';
 
 const registerSchema = z.object({
@@ -136,14 +137,14 @@ export function RegisterPage() {
                 FREELANCEHUB
               </span>
             </Link>
-            <h1 className="font-['Syne'] font-extrabold text-[#050505] uppercase tracking-[-0.03em] leading-[0.92] text-[clamp(2.2rem,5.8vw,6rem)] break-words max-w-full mb-4">
-              <span>Create</span>
-              <br />
-              <span>account</span>
+            <h1 className="font-['Syne'] font-extrabold text-[#050505] uppercase tracking-tight leading-[1.02] text-3xl sm:text-4xl xl:text-5xl break-normal max-w-full mb-4">
+              CREATE ACCOUNT
             </h1>
-            <p className="font-['Instrument_Serif'] italic font-light text-[#050505]/50 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.2vw,1.125rem)]">
-              Join thousands of architects and designers in the archive
-            </p>
+            <SplitTextReveal splitBy="words">
+              <p className="font-['Instrument_Serif'] italic font-light text-[#050505]/50 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.2vw,1.125rem)]">
+                Join thousands of architects and designers in the archive
+              </p>
+            </SplitTextReveal>
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
@@ -215,11 +216,12 @@ export function RegisterPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full min-h-[48px] bg-white text-[#050505] border border-white font-mono text-xs font-bold uppercase tracking-[0.22em] hover:bg-neutral-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              style={{ backgroundColor: '#FFFFFF', color: '#050505' }}
+              className="w-full min-h-[48px] !bg-white !text-[#050505] hover:!bg-neutral-200 font-mono text-xs font-bold uppercase tracking-[0.22em] transition-colors flex items-center justify-center cursor-pointer"
             >
               {isLoading ? (
                 <>
-                  <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                  <svg className="animate-spin h-4 w-4 mr-2" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                   </svg>
@@ -232,12 +234,14 @@ export function RegisterPage() {
           </form>
 
           <div className="mt-10 lg:mt-12 text-center">
-            <p className="text-[#050505]/50">
-              Already have an account?{' '}
-              <Link to="/login" className="font-medium text-[#050505] hover:underline transition-colors">
-                Sign in
-              </Link>
-            </p>
+            <SplitTextReveal splitBy="words">
+              <p className="text-[#050505]/50">
+                Already have an account?{' '}
+                <Link to="/login" className="font-medium text-[#050505] hover:underline transition-colors">
+                  Sign in
+                </Link>
+              </p>
+            </SplitTextReveal>
           </div>
         </div>
       </div>

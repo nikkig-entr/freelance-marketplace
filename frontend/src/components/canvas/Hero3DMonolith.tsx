@@ -2,7 +2,6 @@
 
 import { useRef, useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 interface Hero3DMonolithProps {
   /** Container width */
@@ -13,17 +12,16 @@ interface Hero3DMonolithProps {
   reduceMotion?: boolean;
 }
 
-interface BlockData {
-  baseX: number;
-  baseY: number;
-  baseZ: number;
-  baseScale: number;
+interface SlabData {
+  basePosition: THREE.Vector3;
+  baseRotation: THREE.Euler;
+  baseScale: THREE.Vector3;
   velocity: THREE.Vector3;
-  seed: number;
-  wireframe: THREE.LineSegments;
-  wireframeMat: THREE.LineBasicMaterial;
   explosionVector: THREE.Vector3;
   rotationSpeed: THREE.Vector3;
+  mesh: THREE.Mesh;
+  wireframe: THREE.LineSegments;
+  wireframeMat: THREE.LineBasicMaterial;
 }
 
 export function Hero3DMonolith({
@@ -38,9 +36,7 @@ export function Hero3DMonolith({
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const monolithRef = useRef<THREE.Group | null>(null);
-  const coreRef = useRef<THREE.Mesh | null>(null);
-  const blocksRef = useRef<THREE.Mesh[]>([]);
-  const blockDataRef = useRef<BlockData[]>([]);
+  const slabsRef = useRef<SlabData[]>([]);
   const ringsRef = useRef<THREE.Mesh[]>([]);
   const timeRef = useRef(0);
   const isPausedRef = useRef(false);
@@ -50,20 +46,15 @@ export function Hero3DMonolith({
 
   // Configuration
   const config = useMemo(() => ({
-    blockCount: 36,
-    layers: 6,
-    blocksPerLayer: 6,
-    baseBlockSize: Math.min(width, height) * 0.028,
-    layerHeight: 1.35,
-    radius: 1.8,
-    coreRadius: 0.65,
-    maxExplosionDistance: 8.5,
+    slabCount: 32,
+    coreHeight: 4.2,
+    maxRadius: 2.2,
+    cameraZ: 8.2,
+    fov: 35,
     maxScrollProgress: window.innerHeight,
     pointerInfluence: Math.max(width, height) * 0.35,
     pointerForce: Math.max(width, height) * 0.22,
-    tiltMax: THREE.MathUtils.degToRad(18),
-    cameraStartZ: 7.4,
-    cameraEndZ: 14.5,
+    tiltMax: THREE.MathUtils.degToRad(16),
   }), [width, height]);
 
   // Initialize Three.js scene
@@ -75,7 +66,7 @@ export function Hero3DMonolith({
     const w = rect.width || width;
     const h = rect.height || height;
 
-    // Renderer - studio quality
+    // Renderer - studio quality, no tone mapping for crisp architectural look
     const renderer = new THREE.WebGLRenderer({
       canvas: canvasRef.current,
       antialias: true,
@@ -85,158 +76,160 @@ export function Hero3DMonolith({
     });
     renderer.setSize(w, h);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.35;
+    renderer.toneMapping = THREE.NoToneMapping;
     rendererRef.current = renderer;
 
     // Scene
     const scene = new THREE.Scene();
     sceneRef.current = scene;
 
-    // Studio environment reflection (PMREMGenerator + RoomEnvironment)
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    pmremGenerator.compileEquirectangularShader();
-    const roomEnv = new RoomEnvironment();
-    const envMap = pmremGenerator.fromScene(roomEnv, 0.04).texture;
-    scene.environment = envMap;
-    scene.background = null; // Transparent for #050505 page background
-    roomEnv.dispose();
-
-    // Camera - PerspectiveCamera(36, width/height, 0.1, 100)
-    const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
-    camera.position.set(0, 0.1, config.cameraStartZ);
-    camera.lookAt(0, 0, 0);
+    // Camera - PerspectiveCamera(35, width/height, 0.1, 100)
+    const camera = new THREE.PerspectiveCamera(config.fov, w / h, 0.1, 100);
+    camera.position.set(0, 0.15, config.cameraZ);
+    camera.lookAt(0, 0.25, 0);
     cameraRef.current = camera;
 
-    // Monolith group - centered at origin
+    // Controlled architectural lighting - NO RoomEnvironment, NO clearcoat
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
+    scene.add(ambientLight);
+
+    const dirLight1 = new THREE.DirectionalLight(0xffffff, 2.2);
+    dirLight1.position.set(5, 7, 6);
+    scene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0xffffff, 1.4);
+    dirLight2.position.set(-5, -4, 4);
+    scene.add(dirLight2);
+
+    // Monolith group - centered at (0, 0.25, 0)
     const monolith = new THREE.Group();
-    monolith.position.set(0, 0, 0);
+    monolith.position.set(0, 0.25, 0);
     scene.add(monolith);
     monolithRef.current = monolith;
 
-    // Materials
-    const blockMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x222222,
-      metalness: 0.88,
-      roughness: 0.18,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.12,
+    // Materials - Dark matte obsidian
+    const slabMaterial = new THREE.MeshStandardMaterial({
+      color: 0x1e1e1e,
+      roughness: 0.45,
+      metalness: 0.55,
     });
 
     const edgeMaterial = new THREE.LineBasicMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.88,
     });
 
-    // Core - OctahedronGeometry
-    const coreGeometry = new THREE.OctahedronGeometry(config.coreRadius, 0);
-    const coreMesh = new THREE.Mesh(coreGeometry, blockMaterial.clone());
-    coreMesh.position.set(0, 0, 0);
-    monolith.add(coreMesh);
-    coreRef.current = coreMesh;
+    // Generate 32 stepped, interlocking vertical & cantilevered architectural slabs
+    const slabs: SlabData[] = [];
 
-    // Core wireframe
-    const coreEdges = new THREE.EdgesGeometry(coreGeometry);
-    const coreWireframe = new THREE.LineSegments(coreEdges, edgeMaterial.clone());
-    coreWireframe.scale.copy(coreMesh.scale);
-    coreMesh.add(coreWireframe);
+    for (let i = 0; i < config.slabCount; i++) {
+      // Distribute slabs vertically along the monolith height
+      const verticalProgress = i / (config.slabCount - 1); // 0 to 1
+      const baseY = (verticalProgress - 0.5) * config.coreHeight; // -2.1 to 2.1
 
-    // Block geometry
-    const blockGeometry = new THREE.BoxGeometry(1, 1, 1);
+      // Vary slab dimensions architecturally
+      const isVertical = i % 3 !== 0; // ~66% vertical slabs, ~33% cantilevered
 
-    // Generate 36 blocks around the core (6 layers × 6 blocks)
-    const blocks: THREE.Mesh[] = [];
-    const blockData: BlockData[] = [];
+      let slabWidth, slabHeight, slabDepth;
+      let offsetX = 0, offsetZ = 0;
 
-    for (let layer = 0; layer < config.layers; layer++) {
-      for (let i = 0; i < config.blocksPerLayer; i++) {
-        const angle = (i / config.blocksPerLayer) * Math.PI * 2;
-        const layerOffset = (layer % 2) * (Math.PI / config.blocksPerLayer); // Stagger layers
-        const finalAngle = angle + layerOffset;
-
-        // Vary block proportions architecturally
-        const heightVariation = 0.7 + (layer / config.layers) * 1.8 + Math.random() * 0.3;
-        const widthVariation = 0.5 + Math.random() * 0.4;
-        const depthVariation = 0.5 + Math.random() * 0.4;
-
-        const x = Math.cos(finalAngle) * config.radius;
-        const y = Math.sin(finalAngle) * config.radius;
-        const z = (layer - (config.layers - 1) / 2) * config.layerHeight * config.baseBlockSize;
-
-        const mesh = new THREE.Mesh(blockGeometry, blockMaterial.clone());
-        mesh.scale.set(
-          config.baseBlockSize * widthVariation,
-          config.baseBlockSize * heightVariation,
-          config.baseBlockSize * depthVariation
-        );
-        mesh.position.set(x, y, z);
-
-        // Wireframe edges
-        const edges = new THREE.EdgesGeometry(blockGeometry);
-        const wireframe = new THREE.LineSegments(edges, edgeMaterial.clone());
-        wireframe.scale.copy(mesh.scale);
-        wireframe.position.copy(mesh.position);
-        mesh.add(wireframe);
-
-        // Explosion vector (radial + vertical)
-        const radialDist = Math.sqrt(x * x + y * y);
-        const radialAngle = Math.atan2(y, x);
-        const explosionVector = new THREE.Vector3(
-          Math.cos(radialAngle) * radialDist * 1.5,
-          Math.sin(radialAngle) * radialDist * 1.5,
-          z * 0.8 + (heightVariation * config.baseBlockSize) * 2
-        );
-
-        // Random rotation speeds for fragmentation
-        const rotationSpeed = new THREE.Vector3(
-          (Math.random() - 0.5) * 0.8,
-          (Math.random() - 0.5) * 0.8,
-          (Math.random() - 0.5) * 0.8
-        );
-
-        const data: BlockData = {
-          baseX: x,
-          baseY: y,
-          baseZ: z,
-          baseScale: config.baseBlockSize * heightVariation,
-          velocity: new THREE.Vector3(),
-          seed: Math.random() * 1000,
-          wireframe,
-          wireframeMat: edgeMaterial.clone(),
-          explosionVector,
-          rotationSpeed,
-        };
-
-        monolith.add(mesh);
-        blocks.push(mesh);
-        blockData.push(data);
+      if (isVertical) {
+        // Vertical standing slabs
+        slabWidth = 0.12 + Math.random() * 0.08;    // 0.12-0.20 thin
+        slabHeight = 0.6 + Math.random() * 1.0;     // 0.6-1.6 tall
+        slabDepth = 0.35 + Math.random() * 0.35;    // 0.35-0.70 deep
+        // Radial offset for vertical slabs
+        const radius = 0.4 + Math.random() * (config.maxRadius - 0.4);
+        const angle = Math.random() * Math.PI * 2;
+        offsetX = Math.cos(angle) * radius;
+        offsetZ = Math.sin(angle) * radius;
+      } else {
+        // Cantilevered horizontal slabs
+        slabWidth = 1.0 + Math.random() * 1.2;      // 1.0-2.2 wide
+        slabHeight = 0.08 + Math.random() * 0.08;   // 0.08-0.16 thin
+        slabDepth = 0.8 + Math.random() * 0.8;      // 0.8-1.6 deep
+        // Cantilevered offset - extend outward
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 0.8 + Math.random() * 1.0;
+        offsetX = Math.cos(angle) * radius;
+        offsetZ = Math.sin(angle) * radius;
       }
+
+      const geometry = new THREE.BoxGeometry(slabWidth, slabHeight, slabDepth);
+
+      const mesh = new THREE.Mesh(geometry, slabMaterial.clone());
+      mesh.position.set(offsetX, baseY, offsetZ);
+
+      // Subtle random rotation for organic feel
+      mesh.rotation.y = (Math.random() - 0.5) * 0.3;
+      mesh.rotation.x = (Math.random() - 0.5) * 0.05;
+      mesh.rotation.z = (Math.random() - 0.5) * 0.05;
+
+      // Wireframe edges
+      const edges = new THREE.EdgesGeometry(geometry);
+      const wireframe = new THREE.LineSegments(edges, edgeMaterial.clone());
+      wireframe.scale.copy(mesh.scale);
+      wireframe.position.copy(mesh.position);
+      wireframe.rotation.copy(mesh.rotation);
+      mesh.add(wireframe);
+
+      // Explosion vector for scroll dispersion
+      const radialDist = Math.sqrt(offsetX * offsetX + offsetZ * offsetZ);
+      const radialAngle = Math.atan2(offsetZ, offsetX);
+      const explosionVector = new THREE.Vector3(
+        Math.cos(radialAngle) * radialDist * 2.5,
+        (Math.random() - 0.5) * 1.5,
+        Math.sin(radialAngle) * radialDist * 2.5
+      );
+
+      // Random rotation speeds
+      const rotationSpeed = new THREE.Vector3(
+        (Math.random() - 0.5) * 0.4,
+        (Math.random() - 0.5) * 0.4,
+        (Math.random() - 0.5) * 0.4
+      );
+
+      const data: SlabData = {
+        basePosition: new THREE.Vector3(offsetX, baseY, offsetZ),
+        baseRotation: new THREE.Euler(mesh.rotation.x, mesh.rotation.y, mesh.rotation.z),
+        baseScale: new THREE.Vector3(slabWidth, slabHeight, slabDepth),
+        velocity: new THREE.Vector3(),
+        explosionVector,
+        rotationSpeed,
+        mesh,
+        wireframe,
+        wireframeMat: edgeMaterial.clone(),
+      };
+
+      monolith.add(mesh);
+      slabs.push(data);
     }
 
-    // Two thin tilted orbital gyroscope rings
-    const ringGeometry1 = new THREE.TorusGeometry(2.15, 0.008, 16, 128);
-    const ringGeometry2 = new THREE.TorusGeometry(2.45, 0.006, 16, 128);
+    // Two thin architectural wireframe rings (TorusGeometry)
+    const ringGeometry1 = new THREE.TorusGeometry(2.15, 0.006, 12, 120);
+    const ringGeometry2 = new THREE.TorusGeometry(2.15, 0.006, 12, 120);
 
     const ringMaterial = new THREE.MeshBasicMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.35,
+      opacity: 0.22,
       side: THREE.DoubleSide,
     });
 
     const ring1 = new THREE.Mesh(ringGeometry1, ringMaterial.clone());
     ring1.rotation.x = Math.PI / 2; // Horizontal
+    ring1.position.y = 0;
     monolith.add(ring1);
 
     const ring2 = new THREE.Mesh(ringGeometry2, ringMaterial.clone());
     ring2.rotation.x = Math.PI / 2;
     ring2.rotation.z = Math.PI / 4; // Tilted 45°
+    ring2.position.y = 0;
     monolith.add(ring2);
 
     ringsRef.current = [ring1, ring2];
-    blocksRef.current = blocks;
-    blockDataRef.current = blockData;
+    slabsRef.current = slabs;
     isInitializedRef.current = true;
   };
 
@@ -283,12 +276,10 @@ export function Hero3DMonolith({
     const scene = sceneRef.current;
     const camera = cameraRef.current;
     const monolith = monolithRef.current;
-    const core = coreRef.current;
-    const blocks = blocksRef.current;
-    const blockData = blockDataRef.current;
+    const slabs = slabsRef.current;
     const rings = ringsRef.current;
 
-    if (!renderer || !scene || !camera || !monolith || !blocks.length) return;
+    if (!renderer || !scene || !camera || !monolith || !slabs.length) return;
 
     timeRef.current += 1 / 60;
 
@@ -298,11 +289,7 @@ export function Hero3DMonolith({
     const scrollProgress = Math.min(1, scrollY / config.maxScrollProgress);
     const easedProgress = 1 - Math.pow(1 - scrollProgress, 3); // Cubic ease-out
 
-    // Camera pull back
-    const targetCameraZ = THREE.MathUtils.lerp(config.cameraStartZ, config.cameraEndZ, easedProgress);
-    camera.position.z += (targetCameraZ - camera.position.z) * 0.08;
-
-    // Pointer interaction - tilt & magnetic dispersion
+    // Pointer interaction - tilt
     const pointer = pointerRef.current;
     let targetTiltX = 0;
     let targetTiltY = 0;
@@ -326,29 +313,23 @@ export function Hero3DMonolith({
 
     // Subtle idle rotation
     if (Math.abs(pointer.x) < 1 && Math.abs(pointer.y) < 1 && !reduceMotion) {
-      monolith.rotation.y += 0.00015;
-      monolith.rotation.x += 0.00008;
-    }
-
-    // Core rotation
-    if (core && !reduceMotion) {
-      core.rotation.x += 0.0008;
-      core.rotation.y += 0.0012;
+      monolith.rotation.y += 0.00012;
+      monolith.rotation.x += 0.00006;
     }
 
     // Animate orbital rings on opposing axes
     if (!reduceMotion) {
       rings.forEach((ring, i) => {
-        const speed = 0.0003 * (i === 0 ? 1 : -1.3);
+        const speed = 0.00025 * (i === 0 ? 1 : -1.3);
         ring.rotation.x += speed * 0.5;
         ring.rotation.y += speed * 0.3;
         ring.rotation.z += speed;
       });
     }
 
-    // Update each block with scroll-driven explosion
-    blocks.forEach((mesh, index) => {
-      const data = blockData[index];
+    // Update each slab with scroll-driven explosion
+    slabs.forEach((data) => {
+      const mesh = data.mesh;
 
       // Explosion offset
       const explodeX = data.explosionVector.x * easedProgress;
@@ -379,9 +360,9 @@ export function Hero3DMonolith({
       const springK = 0.08;
       const damping = 0.82;
 
-      const targetX = data.baseX + explodeX + repulseX;
-      const targetY = data.baseY + explodeY + repulseY;
-      const targetZ = data.baseZ + explodeZ + repulseZ;
+      const targetX = data.basePosition.x + explodeX + repulseX;
+      const targetY = data.basePosition.y + explodeY + repulseY;
+      const targetZ = data.basePosition.z + explodeZ + repulseZ;
 
       data.velocity.x += (targetX - mesh.position.x) * springK;
       data.velocity.y += (targetY - mesh.position.y) * springK;
@@ -395,7 +376,7 @@ export function Hero3DMonolith({
       mesh.position.y += data.velocity.y;
       mesh.position.z += data.velocity.z;
 
-      // Block rotation during fragmentation
+      // Slab rotation during fragmentation
       if (easedProgress > 0.1) {
         const rotFactor = easedProgress * 0.5;
         mesh.rotation.x += data.rotationSpeed.x * rotFactor;
@@ -409,11 +390,11 @@ export function Hero3DMonolith({
 
       // Wireframe opacity based on distance from camera
       const distFromCamera = camera.position.z - mesh.position.z;
-      data.wireframeMat.opacity = THREE.MathUtils.clamp(0.6 + 0.4 * (1 - distFromCamera / 20), 0.4, 0.95);
+      data.wireframeMat.opacity = THREE.MathUtils.clamp(0.6 + 0.4 * (1 - distFromCamera / 20), 0.4, 0.88);
     });
 
-    // Sort blocks by depth for transparency
-    blocks.sort((a, b) => b.position.z - a.position.z);
+    // Sort slabs by depth for transparency
+    slabs.sort((a, b) => b.mesh.position.z - a.mesh.position.z);
 
     renderer.render(scene, camera);
     animationRef.current = requestAnimationFrame(animate);
@@ -500,8 +481,6 @@ export function Hero3DMonolith({
           }
         }
       });
-      // Dispose PMREM generator
-      // Note: PMREMGenerator is local to initializeScene, renderer.dispose() handles it
     };
   }, [width, height, reduceMotion]);
 

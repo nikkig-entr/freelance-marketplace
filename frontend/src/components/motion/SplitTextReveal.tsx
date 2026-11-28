@@ -118,6 +118,7 @@ const SplitTextReveal = forwardRef<SplitTextRevealRef<ElementType>, SplitTextRev
     >
       {segments.map((segment, index) => {
         const isSpace = /^\s+$/.test(segment);
+        const isComma = segment === ',';
         return (
           <motion.span
             key={index}
@@ -129,7 +130,7 @@ const SplitTextReveal = forwardRef<SplitTextRevealRef<ElementType>, SplitTextRev
               whiteSpace: isSpace ? 'pre' : 'normal',
             }}
           >
-            {isSpace ? ' ' : segment}
+            {isSpace ? ' ' : isComma ? ', ' : segment}
           </motion.span>
         );
       })}

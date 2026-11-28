@@ -88,10 +88,35 @@ export function InteractiveIndexSection() {
           </h2>
         </div>
 
+        {/* Desktop hover preview container - right side */}
+        <div className="hidden lg:flex items-center justify-end w-[360px] xl:w-[420px] shrink-0 pointer-events-none absolute top-0 right-8 lg:right-12 h-full z-10">
+          <AnimatePresence mode="wait">
+            {hoveredIndex !== null && (
+              <motion.div
+                key={hoveredIndex}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{
+                  opacity: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
+                  scale: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+                }}
+                className="w-full aspect-[16/10] overflow-hidden border border-white/20 bg-[#0D0D0D]"
+                style={{ willChange: 'transform, opacity' }}
+              >
+                <CinemaMedia
+                  src={indexItems[hoveredIndex].image}
+                  aspectRatio={16 / 10}
+                  className="w-full h-full rounded-none object-cover grayscale contrast-125"
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
         {/* Full-bleed hairline-divided rows */}
         <div className="relative">
           {indexItems.map((item, index) => {
-            const isHovered = hoveredIndex === index;
             const isAdjacentHovered = hoveredIndex !== null && hoveredIndex !== index;
             const isMobileExpanded = mobileExpandedIndex === index;
             const isLast = index === indexItems.length - 1;
@@ -127,9 +152,6 @@ export function InteractiveIndexSection() {
                 <Link
                   to={item.href}
                   className="flex items-center justify-between w-full py-8 md:py-10 border-t border-white/15 last:border-b border-white/15 transition-colors hover:bg-white/5"
-                  style={{
-                    paddingRight: isDesktop && isHovered ? '520px' : '24px',
-                  }}
                 >
                   {/* Left: Number + Title + Subtitle */}
                   <div className="flex flex-col gap-3 md:gap-4 min-w-0 pr-8 md:pr-12">
@@ -146,31 +168,6 @@ export function InteractiveIndexSection() {
                       {item.subtitle}
                     </p>
                   </div>
-
-                  {/* Right: Preview Image (desktop hover-only) - PURE BORDERLESS B&W */}
-                  <AnimatePresence mode="wait">
-                    {isDesktop && isHovered && (
-                      <motion.div
-                        key="preview"
-                        initial={{ opacity: 0, scale: 0.95, x: 30 }}
-                        animate={{ opacity: 1, scale: 1, x: 0 }}
-                        exit={{ opacity: 0, scale: 0.95, x: 30 }}
-                        transition={{
-                          opacity: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
-                          scale: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
-                          x: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
-                        }}
-                        className="absolute right-8 lg:right-12 top-1/2 -translate-y-1/2 w-[360px] xl:w-[420px] aspect-[16/10] pointer-events-none z-10"
-                        style={{ willChange: 'transform, opacity' }}
-                      >
-                        <CinemaMedia
-                          src={item.image}
-                          aspectRatio={16 / 10}
-                          className="w-full h-full rounded-none object-cover grayscale contrast-125"
-                        />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
                 </Link>
 
                 {/* Mobile expanded preview - tap to reveal */}

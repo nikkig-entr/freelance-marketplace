@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CinemaMedia } from '@/components/ui/CinemaMedia';
 
 interface SliceItem {
   id: string;
@@ -90,8 +89,7 @@ const SLIDES: SliceItem[] = [
 ];
 
 export function SliceStripGallery() {
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-  const [activeMobileIdx, setActiveMobileIdx] = useState<number | null>(null);
+  const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -105,28 +103,44 @@ export function SliceStripGallery() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Active index is hoveredIdx on desktop, activeMobileIdx on mobile
-  const activeIdx = isMobile ? activeMobileIdx : hoveredIdx;
-
   const handleSliceClick = useCallback((index: number) => {
     if (isMobile) {
-      setActiveMobileIdx((prev) => (prev === index ? null : index));
+      setActiveIdx((prev) => (prev === index ? null : index));
     }
   }, [isMobile]);
 
   const handleSliceMouseEnter = useCallback((index: number) => {
     if (!isMobile) {
-      setHoveredIdx(index);
+      setActiveIdx(index);
     }
   }, [isMobile]);
 
-  const handleSliceMouseLeave = useCallback(() => {
+  const handleStripMouseLeave = useCallback(() => {
     if (!isMobile) {
-      setHoveredIdx(null);
+      setActiveIdx(null);
     }
   }, [isMobile]);
 
   const activeSlide = useMemo(() => SLIDES[activeIdx ?? 0], [activeIdx]);
+
+  // Compute width for each slice based on active state and viewport
+  const getSliceWidth = (index: number) => {
+    if (isMobile) {
+      // Mobile: 5 slices visible
+      if (activeIdx === null) {
+        return '20%'; // 5 * 20% = 100%
+      }
+      return index === activeIdx ? '52%' : '12%'; // 52% + 4 * 12% = 100%
+    }
+    // Desktop: 8 slices
+    if (activeIdx === null) {
+      return '12.5%'; // 8 * 12.5% = 100%
+    }
+    return index === activeIdx ? '44%' : '8%'; // 44% + 7 * 8% = 100%
+  };
+
+  // Only render the appropriate number of slices for mobile
+  const visibleSlides = isMobile ? SLIDES.slice(0, 5) : SLIDES;
 
   return (
     <section
@@ -151,7 +165,7 @@ export function SliceStripGallery() {
             </div>
             {/* Active counter */}
             <span className="text-white font-medium">
-              {String((activeIdx ?? 0) + 1).padStart(2, '0')} / 08
+              {String((activeIdx ?? 0) + 1).padStart(2, '0')} / {isMobile ? '05' : '08'}
             </span>
           </div>
         </div>
@@ -183,61 +197,60 @@ export function SliceStripGallery() {
         </div>
       </div>
 
-      {/* Pure, Text-Free Vertical Slices */}
+      {/* Pure, Text-Free Vertical Slices — Percentage Width Accordion */}
       <div
-        className="flex w-full h-[300px] md:h-[460px] gap-1.5 overflow-hidden"
+        className="flex w-full h-[300px] sm:h-[380px] md:h-[460px] overflow-hidden"
         role="list"
         aria-label="Architectural discipline slices"
+        onMouseLeave={handleStripMouseLeave}
       >
-        {SLIDES.map((item, index) => {
-          const currentIdx = activeIdx;
-          const isActive = currentIdx === index;
+        {visibleSlides.map((item, index) => {
+          const isActive = activeIdx === index;
+          const computedWidth = getSliceWidth(index);
 
           return (
-            <motion.div
+            <motion.button
               key={item.id}
-              className="relative flex-shrink-0 flex flex-col overflow-hidden"
+              type="button"
+              onMouseEnter={() => handleSliceMouseEnter(index)}
+              onClick={() => handleSliceClick(index)}
+              className="shrink-0 h-full overflow-hidden relative cursor-pointer p-0 border-0 bg-[#0D0D0D] focus:outline-none"
               style={{
-                flex: currentIdx === null ? '1 1 0%' : isActive ? '4.8 1 0%' : '0.65 1 0%',
-                transition: 'flex 620ms cubic-bezier(0.16, 1, 0.3, 1)',
+                width: computedWidth,
+                transition: 'width 620ms cubic-bezier(0.16, 1, 0.3, 1)',
+                borderRight: index === visibleSlides.length - 1 ? 'none' : '6px solid #050505',
               }}
               role="listitem"
-              onClick={() => handleSliceClick(index)}
-              onMouseEnter={() => handleSliceMouseEnter(index)}
-              onMouseLeave={handleSliceMouseLeave}
               tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleSliceClick(index);
-                }
-              }}
               aria-selected={isActive}
               aria-controls={`slice-content-${index}`}
               aria-expanded={isActive}
               aria-label={`${item.number}. ${item.title}`}
-              layout
-              transition={{ type: 'spring', stiffness: 260, damping: 28 }}
             >
               {/* 100% pure, borderless, text-free B&W architectural photography */}
-              <div className="absolute inset-0 z-0" aria-hidden="true">
-                <CinemaMedia
-                  src={item.image}
-                  alt={item.title}
-                  className="w-full h-full object-cover grayscale contrast-125"
-                  priority={isActive}
-                />
-              </div>
+              <motion.img
+                src={item.image}
+                alt={item.title}
+                decoding="async"
+                className="w-full h-full object-cover grayscale contrast-125 pointer-events-none select-none"
+                animate={{
+                  scale: isActive ? 1.05 : 1,
+                }}
+                transition={{
+                  duration: 0.65,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+              />
 
               {/* Mobile collapsed indicator - only number visible */}
-              {isMobile && !isActive && activeMobileIdx !== index && (
+              {isMobile && !isActive && activeIdx !== index && (
                 <div className="relative z-10 flex items-center justify-center h-full">
                   <span className="font-mono text-xs md:text-sm tracking-wider text-white/70 writing-mode vertical-rl text-orientation: mixed">
                     {item.number}
                   </span>
                 </div>
               )}
-            </motion.div>
+            </motion.button>
           );
         })}
       </div>
