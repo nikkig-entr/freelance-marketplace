@@ -89,7 +89,11 @@ const SLIDES: SliceItem[] = [
   },
 ];
 
-export function SliceStripGallery() {
+interface SliceStripGalleryProps {
+  className?: string;
+}
+
+export function SliceStripGallery({ className = '' }: SliceStripGalleryProps) {
   const [activeIdx, setActiveIdx] = useState<number>(0); // Default to 0 so slice 1 is expanded initially
   const [isMobile, setIsMobile] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -145,7 +149,7 @@ export function SliceStripGallery() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full bg-[#050505] border-b border-white/15 py-16 md:py-24 px-4 md:px-8"
+      className={`relative z-30 pointer-events-auto w-full bg-[#050505] border-b border-white/15 py-16 md:py-24 px-4 md:px-8 ${className}`}
       data-lenis-prevent
     >
       {/* Header & Precision Tick Ruler ABOVE the Strip */}

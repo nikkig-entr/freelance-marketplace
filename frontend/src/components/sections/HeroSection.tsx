@@ -5,7 +5,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Hero3DMonolith } from '@/components/canvas/Hero3DMonolith';
 import { SplitTextReveal } from '@/components/ui/SplitTextReveal';
 
-export function HeroSection() {
+interface HeroSectionProps {
+  className?: string;
+}
+
+export function HeroSection({ className = '' }: HeroSectionProps) {
   const [reduceMotion, setReduceMotion] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
@@ -72,7 +76,7 @@ export function HeroSection() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full min-h-[100dvh] bg-[#050505] flex flex-col justify-between overflow-hidden"
+      className={`relative w-full min-h-[100dvh] bg-[#050505] flex flex-col justify-between overflow-hidden ${className}`}
       data-lenis-prevent
       style={{ willChange: 'transform' }}
     >

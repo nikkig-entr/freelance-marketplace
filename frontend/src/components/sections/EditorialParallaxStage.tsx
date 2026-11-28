@@ -5,7 +5,11 @@ import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
 import { Link } from '@tanstack/react-router';
 import { CinemaMedia } from '@/components/ui/CinemaMedia';
 
-export function EditorialParallaxStage() {
+interface EditorialParallaxStageProps {
+  className?: string;
+}
+
+export function EditorialParallaxStage({ className = '' }: EditorialParallaxStageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -63,7 +67,7 @@ export function EditorialParallaxStage() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full bg-[#050505] border-t border-b border-white/15 overflow-hidden"
+      className={`relative w-full bg-[#050505] border-t border-b border-white/15 overflow-hidden ${className}`}
       data-lenis-prevent
       style={{ willChange: 'transform' }}
     >
@@ -127,7 +131,7 @@ export function EditorialParallaxStage() {
           {/* Photo 1: Top-left, moves up then down */}
           <div className="absolute top-6 left-6 md:top-12 md:left-12 w-[45%] md:w-[40%] aspect-[4/3] overflow-hidden" aria-hidden="true">
             <motion.div
-              className="w-full h-full"
+              className="w-full h-full relative"
               style={{
                 y: photo1Y,
                 willChange: 'transform',
@@ -138,13 +142,15 @@ export function EditorialParallaxStage() {
                 aspectRatio={4 / 3}
                 className="w-full h-full object-cover"
                               />
+              {/* Dark gradient scrim for text contrast - covers bottom portion */}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent pointer-events-none" aria-hidden="true" />
             </motion.div>
           </div>
 
           {/* Photo 2: Bottom-right, moves down then up */}
           <div className="absolute bottom-6 right-6 md:bottom-12 md:right-12 w-[45%] md:w-[40%] aspect-[4/3] overflow-hidden" aria-hidden="true">
             <motion.div
-              className="w-full h-full"
+              className="w-full h-full relative"
               style={{
                 y: photo2Y,
                 willChange: 'transform',
@@ -155,12 +161,14 @@ export function EditorialParallaxStage() {
                 aspectRatio={4 / 3}
                 className="w-full h-full object-cover"
                               />
+              {/* Dark gradient scrim for text contrast - covers bottom portion */}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent pointer-events-none" aria-hidden="true" />
             </motion.div>
           </div>
 
-          {/* mix-blend-difference Oversized Display Serif Statement */}
+          {/* mix-blend-difference Oversized Display Serif Statement - positioned below images for guaranteed readability */}
           <motion.p
-            className="mix-blend-difference text-white pointer-events-none z-10 font-editorial italic font-light leading-[0.85] text-[clamp(3rem,8vw,7rem)] whitespace-nowrap"
+            className="mix-blend-difference text-white pointer-events-none z-20 font-editorial italic font-light leading-[0.85] text-[clamp(2.5rem,7vw,6rem)] whitespace-nowrap absolute bottom-10 left-6 md:bottom-16 md:left-12 max-w-[80%] md:max-w-[70%]"
             style={{
               opacity: isVisible ? 1 : 0,
               transform: isVisible ? 'translateY(0)' : 'translateY(40px)',

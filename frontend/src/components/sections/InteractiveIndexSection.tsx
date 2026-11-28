@@ -41,7 +41,11 @@ const indexItems = [
   },
 ];
 
-export function InteractiveIndexSection() {
+interface InteractiveIndexSectionProps {
+  className?: string;
+}
+
+export function InteractiveIndexSection({ className = '' }: InteractiveIndexSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -67,7 +71,7 @@ export function InteractiveIndexSection() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full bg-[#050505] border-b border-white/15 py-16 md:py-24 px-4 md:px-8"
+      className={`relative z-30 pointer-events-auto w-full bg-[#050505] border-b border-white/15 py-16 md:py-24 px-4 md:px-8 ${className}`}
       data-lenis-prevent
     >
       <div className="container w-full">

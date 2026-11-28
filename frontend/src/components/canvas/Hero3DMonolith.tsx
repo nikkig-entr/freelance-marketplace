@@ -5,6 +5,9 @@ import * as THREE from 'three';
 
 interface Hero3DMonolithProps {
   reduceMotion?: boolean;
+  /** When true, renders as fixed full-viewport canvas that glides on scroll */
+  fullViewport?: boolean;
+  className?: string;
 }
 
 interface RingData {
@@ -23,7 +26,7 @@ interface SatelliteData {
   orbitSpeed: number;
 }
 
-export function Hero3DMonolith({ reduceMotion = false }: Hero3DMonolithProps) {
+export function Hero3DMonolith({ reduceMotion = false, fullViewport = false, className = '' }: Hero3DMonolithProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number>();
@@ -41,15 +44,19 @@ export function Hero3DMonolith({ reduceMotion = false }: Hero3DMonolithProps) {
   const pointerRef = useRef({ x: 0, y: 0 });
   const isInitializedRef = useRef(false);
 
-  // Configuration
+  // Configuration - fullViewport mode uses different defaults for page-wide glide
   const config = useMemo(() => ({
     coreRadius: 1.1,
     corePosition: new THREE.Vector3(0, 0.2, 0),
     cameraZ: 8.4,
     fov: 35,
-    maxScrollProgress: window.innerHeight,
+    maxScrollProgress: fullViewport ? document.documentElement.scrollHeight - window.innerHeight : window.innerHeight,
     pointerInfluence: 1,
     tiltMax: THREE.MathUtils.degToRad(18),
+    // Full viewport glide parameters
+    glideXRange: 1.8,  // Max X offset in world units
+    glideYRange: 0.6,  // Max Y offset in world units
+    glideZRange: 0.8,  // Z movement for depth
     ringConfigs: [
       { radius: 1.62, tube: 0.035, radialSegments: 16, tubularSegments: 120, tilt: new THREE.Euler(0.48, 0.25, 0), speed: new THREE.Vector3(0.0008, 0.0005, 0.0003) },
       { radius: 2.02, tube: 0.025, radialSegments: 16, tubularSegments: 120, tilt: new THREE.Euler(-0.55, 0.4, 0.3), speed: new THREE.Vector3(-0.0006, -0.0004, 0.0007) },
@@ -58,7 +65,7 @@ export function Hero3DMonolith({ reduceMotion = false }: Hero3DMonolithProps) {
     satelliteCount: 12,
     satelliteRadius: 0.085,
     satelliteOrbitRadius: 2.42,
-  }), []);
+  }), [fullViewport]);
 
   // Initialize Three.js scene
   const initializeScene = () => {
@@ -114,9 +121,9 @@ export function Hero3DMonolith({ reduceMotion = false }: Hero3DMonolithProps) {
     // IcosahedronGeometry(1.1, 1) with high-contrast faceted crystal/chrome material
     const coreGeometry = new THREE.IcosahedronGeometry(config.coreRadius, 1);
     const coreMaterial = new THREE.MeshStandardMaterial({
-      color: 0x7a7a7a,
-      roughness: 0.25,
-      metalness: 0.65,
+      color: fullViewport ? 0x585858 : 0x7a7a7a,
+      roughness: fullViewport ? 0.62 : 0.25,
+      metalness: fullViewport ? 0.25 : 0.65,
       flatShading: true,
     });
 
@@ -138,9 +145,9 @@ export function Hero3DMonolith({ reduceMotion = false }: Hero3DMonolithProps) {
     // ============ 3 INTERLOCKING COUNTER-ROTATING GYROSCOPE RINGS ============
     const rings: RingData[] = [];
     const ringMaterial = new THREE.MeshStandardMaterial({
-      color: 0x7a7a7a,
-      roughness: 0.25,
-      metalness: 0.65,
+      color: fullViewport ? 0x585858 : 0x7a7a7a,
+      roughness: fullViewport ? 0.62 : 0.25,
+      metalness: fullViewport ? 0.25 : 0.65,
       flatShading: true,
     });
     const ringEdgesMaterial = new THREE.LineBasicMaterial({
@@ -180,9 +187,9 @@ export function Hero3DMonolith({ reduceMotion = false }: Hero3DMonolithProps) {
     const satellites: SatelliteData[] = [];
     const satelliteGeometry = new THREE.OctahedronGeometry(config.satelliteRadius, 0);
     const satelliteMaterial = new THREE.MeshStandardMaterial({
-      color: 0x7a7a7a,
-      roughness: 0.25,
-      metalness: 0.65,
+      color: fullViewport ? 0x585858 : 0x7a7a7a,
+      roughness: fullViewport ? 0.62 : 0.25,
+      metalness: fullViewport ? 0.25 : 0.65,
       flatShading: true,
     });
     const satelliteEdgesMaterial = new THREE.LineBasicMaterial({
@@ -291,6 +298,30 @@ export function Hero3DMonolith({ reduceMotion = false }: Hero3DMonolithProps) {
     scrollYRef.current = scrollY;
     const scrollProgress = Math.min(1, scrollY / config.maxScrollProgress);
     const easedProgress = 1 - Math.pow(1 - scrollProgress, 3); // Cubic ease-out
+
+    // Full viewport glide: sculpture moves diagonally across page on scroll
+    if (fullViewport && !reduceMotion) {
+      // X: 0 -> +1.8 -> -1.8 -> +1.2 (diagonal glide pattern)
+      const glideX = Math.sin(scrollProgress * Math.PI * 2.5) * config.glideXRange * 0.8;
+      const glideX2 = Math.sin(scrollProgress * Math.PI * 1.5 + Math.PI * 0.3) * config.glideXRange * 0.5;
+      const glideXTotal = glideX + glideX2;
+
+      // Y: subtle vertical movement
+      const glideY = Math.sin(scrollProgress * Math.PI * 1.8) * config.glideYRange;
+
+      // Z: depth movement for parallax feel
+      const glideZ = Math.sin(scrollProgress * Math.PI * 2) * config.glideZRange;
+
+      // Apply glide to sculpture position
+      sculpture.position.x = THREE.MathUtils.lerp(sculpture.position.x, glideXTotal, 0.05);
+      sculpture.position.y = THREE.MathUtils.lerp(sculpture.position.y, config.corePosition.y + glideY, 0.05);
+      sculpture.position.z = THREE.MathUtils.lerp(sculpture.position.z, config.corePosition.z + glideZ, 0.05);
+
+      // Additional rotation based on scroll for dynamic feel
+      sculpture.rotation.x += 0.0001 * (1 + scrollProgress * 2);
+      sculpture.rotation.y += 0.00015 * (1 + scrollProgress * 1.5);
+      sculpture.rotation.z += 0.00008 * (1 + scrollProgress);
+    }
 
     // Pointer interaction - tilt entire sculpture ±18°
     const pointer = pointerRef.current;
@@ -482,7 +513,7 @@ export function Hero3DMonolith({ reduceMotion = false }: Hero3DMonolithProps) {
     return (
       <div
         ref={containerRef}
-        className="relative w-full h-full pointer-events-none"
+        className={`relative w-full h-full pointer-events-none ${className || ''}`}
         style={{ width: '100%', height: '100%' }}
         aria-hidden="true"
       >
@@ -498,7 +529,7 @@ export function Hero3DMonolith({ reduceMotion = false }: Hero3DMonolithProps) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full pointer-events-none"
+      className={`relative w-full h-full pointer-events-none ${className || ''}`}
       style={{ width: '100%', height: '100%' }}
       aria-hidden="true"
       role="img"

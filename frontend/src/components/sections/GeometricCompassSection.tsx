@@ -24,7 +24,11 @@ const BASE_RADIUS = 152;
 const INNER_RADIUS = 76;
 const CENTER = 210;
 
-export function GeometricCompassSection() {
+interface GeometricCompassSectionProps {
+  className?: string;
+}
+
+export function GeometricCompassSection({ className = '' }: GeometricCompassSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [compassState, setCompassState] = useState<CompassState>({
@@ -150,7 +154,7 @@ export function GeometricCompassSection() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full bg-[#050505] border-b border-white/15 py-16 md:py-24 px-4 md:px-8 overflow-hidden"
+      className={`relative w-full bg-[#050505] border-b border-white/15 py-16 md:py-24 px-4 md:px-8 overflow-hidden ${className}`}
       data-lenis-prevent
       style={{ willChange: 'transform' }}
     >
