@@ -12,7 +12,7 @@ const indexItems = [
     number: '01',
     title: 'Architecture & Spatial',
     subtitle: 'Pavilions, parametric facades, structural interiors, exhibition spaces',
-    image: '/media/arch-02.jpg',
+    image: '/media/arch-01.jpg',
     href: '/projects',
   },
   {
@@ -20,7 +20,7 @@ const indexItems = [
     number: '02',
     title: 'Digital Product Systems',
     subtitle: 'Design systems, spatial interfaces, editorial commerce, product architecture',
-    image: '/media/arch-04.jpg',
+    image: '/media/arch-02.jpg',
     href: '/projects',
   },
   {
@@ -28,7 +28,7 @@ const indexItems = [
     number: '03',
     title: 'Creative Direction',
     subtitle: 'Visual identity, art direction, typographic systems, brand monographs',
-    image: '/media/arch-06.jpg',
+    image: '/media/arch-03.jpg',
     href: '/projects',
   },
   {
@@ -36,7 +36,7 @@ const indexItems = [
     number: '04',
     title: 'Engineering & WebGL',
     subtitle: 'Real-time shaders, interactive 3D experiences, high-frequency frontends',
-    image: '/media/arch-08.jpg',
+    image: '/media/arch-04.jpg',
     href: '/projects',
   },
 ];

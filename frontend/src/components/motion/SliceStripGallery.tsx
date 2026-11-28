@@ -90,7 +90,7 @@ const SLIDES: SliceItem[] = [
 ];
 
 export function SliceStripGallery() {
-  const [activeIdx, setActiveIdx] = useState<number | null>(null);
+  const [activeIdx, setActiveIdx] = useState<number | null>(0); // Default to 0 so slice 1 is expanded initially
   const [isMobile, setIsMobile] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const { openCaseModal } = useInteractiveOverlay();
@@ -136,7 +136,7 @@ export function SliceStripGallery() {
 
   const handleStripMouseLeave = useCallback(() => {
     if (!isMobile) {
-      setActiveIdx(null);
+      setActiveIdx(0); // Return to first slice on mouse leave
     }
   }, [isMobile]);
 
@@ -208,18 +208,22 @@ export function SliceStripGallery() {
           const isActive = activeIdx === index;
 
           return (
-            <motion.button
+            <div
               key={item.id}
-              type="button"
               onMouseEnter={() => handleSliceMouseEnter(index)}
               onClick={() => handleSliceClick(index)}
-              className="min-w-0 h-full overflow-hidden relative cursor-pointer p-0 border-0 bg-[#0D0D0D] focus:outline-none"
-              style={{
-                flex: activeIdx === null ? '1 1 0%' : activeIdx === index ? '4.5 1 0%' : '0.7 1 0%',
-                transition: 'flex 550ms cubic-bezier(0.22, 1, 0.36, 1)',
-                borderRight: index === visibleSlides.length - 1 ? 'none' : '6px solid #050505',
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleSliceClick(index);
+                }
               }}
-              role="listitem"
+              className="min-w-0 h-full overflow-hidden relative cursor-pointer bg-[#0D0D0D] select-none"
+              style={{
+                flex: activeIdx === index ? '4.8 1 0%' : '0.75 1 0%',
+                transition: 'flex 550ms cubic-bezier(0.16, 1, 0.3, 1)',
+              }}
+              role="button"
               tabIndex={0}
               aria-selected={isActive}
               aria-controls={`slice-content-${index}`}
@@ -233,10 +237,10 @@ export function SliceStripGallery() {
                 decoding="async"
                 className="w-full h-full object-cover grayscale contrast-125 pointer-events-none select-none"
                 animate={{
-                  scale: isActive ? 1.05 : 1,
+                  scale: isActive ? 1.04 : 1,
                 }}
                 transition={{
-                  duration: 0.65,
+                  duration: 0.7,
                   ease: [0.16, 1, 0.3, 1],
                 }}
               />
@@ -249,7 +253,7 @@ export function SliceStripGallery() {
                   </span>
                 </div>
               )}
-            </motion.button>
+            </div>
           );
         })}
       </div>
