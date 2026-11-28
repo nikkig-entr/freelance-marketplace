@@ -449,11 +449,11 @@ export function TalentPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-6">
                 {/* Role Filter */}
                 <div>
-                  <label className="input-label text-[var(--color-text-muted)]">Role</label>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 mb-2">Role</label>
                   <select
                     value={filters.role || ''}
                     onChange={(e) => handleFilterChange('role', e.target.value as UserRole)}
-                    className="input mt-1.5 border-b border-[var(--color-border)] bg-transparent text-[var(--color-text)] focus:border-[var(--color-white)] min-h-[48px]"
+                    className="w-full min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white focus:border-white"
                   >
                     {roleOptions.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -463,15 +463,15 @@ export function TalentPage() {
 
                 {/* Category Filter Tabs - Sharp 1px-bordered rectangular pills */}
                 <div className="lg:col-span-5">
-                  <label className="input-label text-[var(--color-text-muted)]">Category</label>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 mb-2">Category</label>
                   <div className="mt-1.5 flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => handleFilterChange('category_id', undefined)}
                       className={`px-4 py-2.5 min-h-[44px] font-mono text-[11px] uppercase tracking-[0.2em] border transition-all duration-200 ${
                         !filters.category_id
-                          ? 'bg-[var(--color-white)] text-[var(--color-bg)] border-[var(--color-white)]'
-                          : 'bg-transparent text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-border-hover)]'
+                          ? 'bg-white text-[#050505] border-white'
+                          : 'bg-[#0D0D0D] text-white border-white/20 hover:border-white/40'
                       }`}
                     >
                       All
@@ -483,8 +483,8 @@ export function TalentPage() {
                         onClick={() => handleFilterChange('category_id', cat.id)}
                         className={`px-4 py-2.5 min-h-[44px] font-mono text-[11px] uppercase tracking-[0.2em] border transition-all duration-200 ${
                           filters.category_id === cat.id
-                            ? 'bg-[var(--color-white)] text-[var(--color-bg)] border-[var(--color-white)]'
-                            : 'bg-transparent text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-border-hover)]'
+                            ? 'bg-white text-[#050505] border-white'
+                            : 'bg-[#0D0D0D] text-white border-white/20 hover:border-white/40'
                         }`}
                       >
                         {cat.name}
@@ -495,7 +495,7 @@ export function TalentPage() {
 
                 {/* Sort Filter */}
                 <div>
-                  <label className="input-label text-[var(--color-text-muted)]">Sort By</label>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 mb-2">Sort By</label>
                   <select
                     value={`${filters.sort_by}:${filters.sort_order}`}
                     onChange={(e) => {
@@ -503,7 +503,7 @@ export function TalentPage() {
                       handleFilterChange('sort_by', sort_by);
                       handleFilterChange('sort_order', sort_order as 'asc' | 'desc');
                     }}
-                    className="input mt-1.5 border-b border-[var(--color-border)] bg-transparent text-[var(--color-text)] focus:border-[var(--color-white)] min-h-[48px]"
+                    className="w-full min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white focus:border-white"
                   >
                     {sortOptions.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -513,46 +513,46 @@ export function TalentPage() {
 
                 {/* Hourly Rate Range */}
                 <div className="lg:col-span-2">
-                  <label className="input-label text-[var(--color-text-muted)]">Hourly Rate (USD)</label>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 mb-2">Hourly Rate (USD)</label>
                   <div className="mt-1.5 flex items-center gap-3 flex-wrap">
                     <input
                       type="number"
                       placeholder="Min"
                       value={filters.hourly_rate_min || ''}
                       onChange={(e) => handleFilterChange('hourly_rate_min', e.target.value ? parseInt(e.target.value) : undefined)}
-                      className="input w-full sm:w-1/2 text-sm border-b border-[var(--color-border)] bg-transparent text-[var(--color-text)] focus:border-[var(--color-white)] min-h-[48px]"
+                      className="w-full sm:w-1/2 min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white focus:border-white"
                     />
-                    <span className="text-[var(--color-text-subtle)]">—</span>
+                    <span className="text-neutral-400">—</span>
                     <input
                       type="number"
                       placeholder="Max"
                       value={filters.hourly_rate_max || ''}
                       onChange={(e) => handleFilterChange('hourly_rate_max', e.target.value ? parseInt(e.target.value) : undefined)}
-                      className="input w-full sm:w-1/2 text-sm border-b border-[var(--color-border)] bg-transparent text-[var(--color-text)] focus:border-[var(--color-white)] min-h-[48px]"
+                      className="w-full sm:w-1/2 min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white focus:border-white"
                     />
                   </div>
                 </div>
 
                 {/* Fixed Price Checkbox */}
-                <div className="flex items-end">
+                <div className="flex items-center">
                   <label className="flex items-center gap-2 cursor-pointer w-full">
                     <input
                       type="checkbox"
                       checked={filters.is_fixed_price || false}
                       onChange={(e) => handleFilterChange('is_fixed_price', e.target.checked)}
-                      className="w-4 h-4 rounded-none border-[var(--color-border)] text-[var(--color-white)] focus:ring-2 focus:ring-[var(--color-white)] bg-transparent min-w-[20px] min-h-[20px] accent-[var(--color-white)]"
+                      className="w-4 h-4 rounded-none border border-white/20 text-white focus:ring-2 focus:ring-white bg-transparent min-w-[20px] min-h-[20px] accent-white"
                     />
-                    <span className="text-sm text-[var(--color-text)]">Fixed Price Only</span>
+                    <span className="text-sm text-white">Fixed Price Only</span>
                   </label>
                 </div>
 
                 {/* Availability Filter */}
                 <div className="flex items-end">
-                  <label className="input-label text-[var(--color-text-muted)] block w-full">Availability</label>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 mb-2 w-full">Availability</label>
                   <select
                     value={filters.availability || ''}
                     onChange={(e) => handleFilterChange('availability', e.target.value)}
-                    className="input mt-1.5 w-full border-b border-[var(--color-border)] bg-transparent text-[var(--color-text)] focus:border-[var(--color-white)] min-h-[48px]"
+                    className="w-full min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white focus:border-white"
                   >
                     {availabilityOptions.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -579,11 +579,11 @@ export function TalentPage() {
               </div>
               <div className="p-6 space-y-6">
                 <div>
-                  <label className="input-label text-[var(--color-text-muted)]">Role</label>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 mb-2">Role</label>
                   <select
                     value={filters.role || ''}
                     onChange={(e) => handleFilterChange('role', e.target.value as UserRole)}
-                    className="input mt-1.5 border-b border-[var(--color-border)] bg-transparent text-[var(--color-text)] focus:border-[var(--color-white)] min-h-[48px]"
+                    className="w-full min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white focus:border-white"
                   >
                     {roleOptions.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -591,15 +591,15 @@ export function TalentPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="input-label text-[var(--color-text-muted)]">Category</label>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 mb-2">Category</label>
                   <div className="mt-1.5 flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => handleFilterChange('category_id', undefined)}
                       className={`px-4 py-2.5 min-h-[44px] font-mono text-[11px] uppercase tracking-[0.2em] border transition-all duration-200 ${
                         !filters.category_id
-                          ? 'bg-[var(--color-white)] text-[var(--color-bg)] border-[var(--color-white)]'
-                          : 'bg-transparent text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-border-hover)]'
+                          ? 'bg-white text-[#050505] border-white'
+                          : 'bg-[#0D0D0D] text-white border-white/20 hover:border-white/40'
                       }`}
                     >
                       All
@@ -611,8 +611,8 @@ export function TalentPage() {
                         onClick={() => handleFilterChange('category_id', cat.id)}
                         className={`px-4 py-2.5 min-h-[44px] font-mono text-[11px] uppercase tracking-[0.2em] border transition-all duration-200 ${
                           filters.category_id === cat.id
-                            ? 'bg-[var(--color-white)] text-[var(--color-bg)] border-[var(--color-white)]'
-                            : 'bg-transparent text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-border-hover)]'
+                            ? 'bg-white text-[#050505] border-white'
+                            : 'bg-[#0D0D0D] text-white border-white/20 hover:border-white/40'
                         }`}
                       >
                         {cat.name}
@@ -621,7 +621,7 @@ export function TalentPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="input-label text-[var(--color-text-muted)]">Sort By</label>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 mb-2">Sort By</label>
                   <select
                     value={`${filters.sort_by}:${filters.sort_order}`}
                     onChange={(e) => {
@@ -629,7 +629,7 @@ export function TalentPage() {
                       handleFilterChange('sort_by', sort_by);
                       handleFilterChange('sort_order', sort_order as 'asc' | 'desc');
                     }}
-                    className="input mt-1.5 border-b border-[var(--color-border)] bg-transparent text-[var(--color-text)] focus:border-[var(--color-white)] min-h-[48px]"
+                    className="w-full min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white focus:border-white"
                   >
                     {sortOptions.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -637,22 +637,22 @@ export function TalentPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="input-label text-[var(--color-text-muted)]">Hourly Rate</label>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 mb-2">Hourly Rate</label>
                   <div className="mt-1.5 flex items-center gap-3 flex-wrap">
                     <input
                       type="number"
                       placeholder="Min"
                       value={filters.hourly_rate_min || ''}
                       onChange={(e) => handleFilterChange('hourly_rate_min', e.target.value ? parseInt(e.target.value) : undefined)}
-                      className="input w-full sm:w-1/2 text-sm border-b border-[var(--color-border)] bg-transparent text-[var(--color-text)] focus:border-[var(--color-white)] min-h-[48px]"
+                      className="w-full sm:w-1/2 min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white focus:border-white"
                     />
-                    <span className="text-[var(--color-text-subtle)]">—</span>
+                    <span className="text-neutral-400">—</span>
                     <input
                       type="number"
                       placeholder="Max"
                       value={filters.hourly_rate_max || ''}
                       onChange={(e) => handleFilterChange('hourly_rate_max', e.target.value ? parseInt(e.target.value) : undefined)}
-                      className="input w-full sm:w-1/2 text-sm border-b border-[var(--color-border)] bg-transparent text-[var(--color-text)] focus:border-[var(--color-white)] min-h-[48px]"
+                      className="w-full sm:w-1/2 min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white focus:border-white"
                     />
                   </div>
                 </div>
@@ -661,16 +661,16 @@ export function TalentPage() {
                     type="checkbox"
                     checked={filters.is_fixed_price || false}
                     onChange={(e) => handleFilterChange('is_fixed_price', e.target.checked)}
-                    className="w-4 h-4 rounded-none border-[var(--color-border)] text-[var(--color-white)] focus:ring-2 focus:ring-[var(--color-white)] bg-transparent min-w-[20px] min-h-[20px] accent-[var(--color-white)]"
+                    className="w-4 h-4 rounded-none border border-white/20 text-white focus:ring-2 focus:ring-white bg-transparent min-w-[20px] min-h-[20px] accent-white"
                   />
-                  <span className="text-sm text-[var(--color-text)]">Fixed Price Only</span>
+                  <span className="text-sm text-white">Fixed Price Only</span>
                 </label>
                 <div>
-                  <label className="input-label text-[var(--color-text-muted)]">Availability</label>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 mb-2">Availability</label>
                   <select
                     value={filters.availability || ''}
                     onChange={(e) => handleFilterChange('availability', e.target.value)}
-                    className="input mt-1.5 w-full border-b border-[var(--color-border)] bg-transparent text-[var(--color-text)] focus:border-[var(--color-white)] min-h-[48px]"
+                    className="w-full min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white focus:border-white"
                   >
                     {availabilityOptions.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>

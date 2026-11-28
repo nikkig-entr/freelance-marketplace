@@ -6,7 +6,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
-import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { CinemaMedia } from '@/components/ui/CinemaMedia';
 import { useAuth } from '@/contexts/AuthContext';
@@ -69,20 +68,20 @@ export function RegisterPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] flex flex-col lg:flex-row">
-      {/* Left Side - Architectural Image - Dark Theme */}
+    <div className="min-h-screen bg-[#050505] flex flex-col lg:flex-row">
+      {/* Left Side - Architectural Image */}
       <div className="relative lg:w-1/2 hidden lg:block overflow-hidden min-h-[100dvh]">
         <CinemaMedia
           src="/media/arch-04.jpg"
           aspectRatio={1}
-          className="w-full h-full"
+          className="w-full h-full grayscale contrast-125"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)]/60 via-transparent to-[var(--color-bg)]/90" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#050505]/60 via-transparent to-[#050505]/90" />
         <div className="absolute bottom-12 left-12 right-12 z-10">
-          <span className="font-mono text-xs text-[var(--color-white)]/70 tracking-wider uppercase block mb-4">
+          <span className="font-mono text-xs text-white/70 tracking-wider uppercase block mb-4">
             Join the Archive
           </span>
-          <h1 className="font-heading font-extrabold text-[var(--color-white)] uppercase tracking-[-0.03em] leading-[0.92] text-[clamp(2.2rem,5.8vw,6rem)] break-words max-w-full"
+          <h1 className="font-['Syne'] font-extrabold text-white uppercase tracking-[-0.03em] leading-[0.92] text-[clamp(2.2rem,5.8vw,6rem)] break-words max-w-full"
             style={{
               opacity: isVisible ? 1 : 0,
               transform: isVisible ? 'translateY(0)' : 'translateY(30px)',
@@ -101,14 +100,14 @@ export function RegisterPage() {
         <CinemaMedia
           src="/media/arch-04.jpg"
           aspectRatio={16/9}
-          className="w-full h-full"
+          className="w-full h-full grayscale contrast-125"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-bg)]/60 via-transparent to-[var(--color-bg)]/90" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#050505]/60 via-transparent to-[#050505]/90" />
         <div className="absolute bottom-6 left-6 right-6 z-10">
-          <span className="font-mono text-xs text-[var(--color-white)]/70 tracking-wider uppercase block mb-2">
+          <span className="font-mono text-xs text-white/70 tracking-wider uppercase block mb-2">
             Join the Archive
           </span>
-          <h1 className="font-heading font-extrabold text-[var(--color-white)] uppercase tracking-[-0.03em] leading-[0.92] text-[clamp(2.2rem,5.8vw,6rem)] break-words max-w-full"
+          <h1 className="font-['Syne'] font-extrabold text-white uppercase tracking-[-0.03em] leading-[0.92] text-[clamp(2.2rem,5.8vw,6rem)] break-words max-w-full"
             style={{
               opacity: isVisible ? 1 : 0,
               transform: isVisible ? 'translateY(0)' : 'translateY(30px)',
@@ -117,7 +116,7 @@ export function RegisterPage() {
           >
             <span>Create</span>
             <br />
-            <span>your profile</span>
+            <span>account</span>
           </h1>
         </div>
       </div>
@@ -133,28 +132,28 @@ export function RegisterPage() {
         >
           <div className="mb-10 lg:mb-12">
             <Link to="/" className="inline-flex items-center gap-2 mb-8">
-              <span className="font-mono text-xs tracking-[0.25em] uppercase text-black">
+              <span className="font-mono text-xs tracking-[0.25em] uppercase text-[#050505]">
                 FREELANCEHUB
               </span>
             </Link>
-            <h1 className="font-heading font-extrabold text-black uppercase tracking-[-0.03em] leading-[0.92] text-[clamp(2.2rem,5.8vw,6rem)] break-words max-w-full mb-4">
+            <h1 className="font-['Syne'] font-extrabold text-[#050505] uppercase tracking-[-0.03em] leading-[0.92] text-[clamp(2.2rem,5.8vw,6rem)] break-words max-w-full mb-4">
               <span>Create</span>
               <br />
               <span>account</span>
             </h1>
-            <p className="font-editorial italic font-light text-black/50 leading-relaxed tracking-[0.01em] text-body">
+            <p className="font-['Instrument_Serif'] italic font-light text-[#050505]/50 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.2vw,1.125rem)]">
               Join thousands of architects and designers in the archive
             </p>
           </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Full Name"
               type="text"
               placeholder="John Doe"
               autoComplete="name"
               error={errors.full_name?.message}
-              className="border-0 border-b border-black/30 bg-transparent px-0 py-4 text-base sm:text-lg placeholder-black/30 focus:ring-0 focus:border-black min-h-[48px] text-[16px] text-black"
+              className="w-full min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-white placeholder-white/40 focus:outline-none focus:border-white/60 transition-colors text-[16px]"
               {...register('full_name')}
             />
 
@@ -164,7 +163,7 @@ export function RegisterPage() {
               placeholder="you@example.com"
               autoComplete="email"
               error={errors.email?.message}
-              className="border-0 border-b border-black/30 bg-transparent px-0 py-4 text-base sm:text-lg placeholder-black/30 focus:ring-0 focus:border-black min-h-[48px] text-[16px] text-black"
+              className="w-full min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-white placeholder-white/40 focus:outline-none focus:border-white/60 transition-colors text-[16px]"
               {...register('email')}
             />
 
@@ -178,14 +177,14 @@ export function RegisterPage() {
                 rightIcon={
                   <button
                     type="button"
-                    className="text-black/30 hover:text-black transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+                    className="text-white/40 hover:text-white transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeSlashIcon className="w-5 h-5" /> : <EyeIcon className="w-5 h-5" />}
                   </button>
                 }
-                className="border-0 border-b border-black/30 bg-transparent px-0 py-4 pr-12 text-base sm:text-lg placeholder-black/30 focus:ring-0 focus:border-black min-h-[48px] text-[16px] text-black"
+                className="w-full min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 pr-12 text-white placeholder-white/40 focus:outline-none focus:border-white/60 transition-colors text-[16px]"
                 {...register('password')}
               />
             </div>
@@ -196,32 +195,46 @@ export function RegisterPage() {
               placeholder="••••••••"
               autoComplete="new-password"
               error={errors.password_confirm?.message}
-              className="border-0 border-b border-black/30 bg-transparent px-0 py-4 text-base sm:text-lg placeholder-black/30 focus:ring-0 focus:border-black min-h-[48px] text-[16px] text-black"
+              className="w-full min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-white placeholder-white/40 focus:outline-none focus:border-white/60 transition-colors text-[16px]"
               {...register('password_confirm')}
             />
 
-            <div className="space-y-3">
-              <label className="input-label text-black/70">Role</label>
+            <div>
+              <label className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#050505]/60 block mb-2">Role</label>
               <select
                 {...register('role')}
-                className="w-full border-0 border-b border-black/30 bg-transparent px-0 py-4 text-base sm:text-lg appearance-none text-black focus:ring-0 focus:border-black min-h-[48px] text-[16px]"
+                className="w-full min-h-[44px] bg-[#0D0D0D] border border-white/20 px-3 text-white appearance-none focus:outline-none focus:border-white/60 transition-colors text-[16px]"
                 aria-invalid={errors.role ? 'true' : 'false'}
               >
                 <option value="freelancer">I want to find work (Freelancer)</option>
                 <option value="client">I want to hire talent (Client)</option>
               </select>
-              {errors.role && <p className="input-hint text-black/50" role="alert">{errors.role.message}</p>}
+              {errors.role && <p className="font-mono text-[10px] text-[#050505]/60 mt-1" role="alert">{errors.role.message}</p>}
             </div>
 
-            <Button type="submit" fullWidth size="lg" loading={isLoading} className="mt-4 border-2 border-black px-6 py-3 font-mono text-xs uppercase tracking-[0.2em] bg-black text-white hover:bg-black/90 hover:text-white transition-colors min-h-[56px]">
-              Create Account
-            </Button>
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full min-h-[48px] bg-white text-[#050505] border border-white font-mono text-xs font-bold uppercase tracking-[0.22em] hover:bg-neutral-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              {isLoading ? (
+                <>
+                  <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  Creating account…
+                </>
+              ) : (
+                'Create Account'
+              )}
+            </button>
           </form>
 
           <div className="mt-10 lg:mt-12 text-center">
-            <p className="text-black/50">
+            <p className="text-[#050505]/50">
               Already have an account?{' '}
-              <Link to="/login" className="font-medium text-black hover:underline transition-colors">
+              <Link to="/login" className="font-medium text-[#050505] hover:underline transition-colors">
                 Sign in
               </Link>
             </p>
