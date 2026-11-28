@@ -28,7 +28,6 @@ export function NumericPreloader({
   const [counter, setCounter] = useState(0);
   const [logoDrawProgress, setLogoDrawProgress] = useState(0);
   const [showCurtains, setShowCurtains] = useState(false);
-  const [isRetracting, setIsRetracting] = useState(false);
   const counterRef = useRef(0);
   const animationRef = useRef<number>();
   const startTimeRef = useRef<number>(0);
@@ -61,7 +60,6 @@ export function NumericPreloader({
 
   // Staggered curtain retraction animation
   const startCurtainAnimation = useCallback(() => {
-    setIsRetracting(true);
     // Disable pointer events on body as soon as retraction begins
     if (typeof document !== 'undefined') {
       document.body.style.pointerEvents = 'none';
@@ -162,7 +160,7 @@ export function NumericPreloader({
           opacity: 0,
           transition: { duration: 0.2, ease: LOGO_EASE }
         }}
-        className={`fixed inset-0 z-[99999] bg-[#050505] ${isRetracting ? 'pointer-events-none' : ''}`}
+        className="fixed inset-0 z-[99999] bg-[#050505] pointer-events-none"
         role="status"
         aria-label="Initializing archive"
         aria-busy="true"

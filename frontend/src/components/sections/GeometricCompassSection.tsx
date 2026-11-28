@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useState, useCallback } from 'react';
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { SplitTextReveal } from '@/components/ui/SplitTextReveal';
 
 interface CompassState {
   isHovered: boolean;
@@ -471,9 +472,9 @@ export function GeometricCompassSection() {
           transition: 'opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s',
         }}
       >
-        <p className="font-editorial italic font-light text-neutral-400 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.5vw,1.25rem)] max-w-2xl mx-auto">
+        <SplitTextReveal splitBy="words" className="font-editorial italic font-light text-neutral-400 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.5vw,1.25rem)] max-w-2xl mx-auto">
           Precision geometry guides every match. Zero friction. Zero compromises.
-        </p>
+        </SplitTextReveal>
       </div>
     </section>
   );
