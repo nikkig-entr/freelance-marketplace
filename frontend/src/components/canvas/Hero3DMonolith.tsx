@@ -496,7 +496,7 @@ export function Hero3DMonolith({
     return (
       <div
         ref={containerRef}
-        className="relative w-full h-full"
+        className="relative w-full h-full pointer-events-none"
         style={{ width: '100%', height: '100%' }}
         aria-hidden="true"
       >
@@ -512,7 +512,7 @@ export function Hero3DMonolith({
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full"
+      className="relative w-full h-full pointer-events-none"
       style={{ width: '100%', height: '100%' }}
       aria-hidden="true"
       role="img"

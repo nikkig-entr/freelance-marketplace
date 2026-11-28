@@ -127,10 +127,8 @@ export function LoginPage() {
               <br />
               <span>in</span>
             </h1>
-            <SplitTextReveal splitBy="words" className="mt-6">
-              <p className="font-['Instrument_Serif'] italic font-light text-[#050505]/50 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.2vw,1.125rem)]">
-                Enter your credentials to access the archive
-              </p>
+            <SplitTextReveal splitBy="words" className="mt-6 font-['Instrument_Serif'] italic font-light text-[#050505]/50 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.2vw,1.125rem)]">
+              Enter your credentials to access the archive
             </SplitTextReveal>
           </div>
 
@@ -188,14 +186,12 @@ export function LoginPage() {
           </form>
 
           <div className="mt-10 lg:mt-12 text-center">
-            <SplitTextReveal splitBy="words">
-              <p className="text-[#050505]/50">
-                Don&apos;t have an account?&nbsp;
-                <Link to="/register" className="font-medium text-[#050505] hover:underline transition-colors">
-                  Sign up
-                </Link>
-              </p>
-            </SplitTextReveal>
+            <p className="text-[#050505]/50">
+              Don&apos;t have an account?&nbsp;
+              <Link to="/register" className="font-medium text-[#050505] hover:underline transition-colors">
+                Sign up
+              </Link>
+            </p>
           </div>
         </div>
       </div>

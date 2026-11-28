@@ -140,10 +140,8 @@ export function RegisterPage() {
             <h1 className="font-['Syne'] font-extrabold text-[#050505] uppercase tracking-tight leading-[1.02] text-3xl sm:text-4xl xl:text-5xl break-normal max-w-full mb-4">
               CREATE ACCOUNT
             </h1>
-            <SplitTextReveal splitBy="words">
-              <p className="font-['Instrument_Serif'] italic font-light text-[#050505]/50 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.2vw,1.125rem)]">
-                Join thousands of architects and designers in the archive
-              </p>
+            <SplitTextReveal splitBy="words" className="font-['Instrument_Serif'] italic font-light text-[#050505]/50 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.2vw,1.125rem)]">
+              Join thousands of architects and designers in the archive
             </SplitTextReveal>
           </div>
 
@@ -234,14 +232,12 @@ export function RegisterPage() {
           </form>
 
           <div className="mt-10 lg:mt-12 text-center">
-            <SplitTextReveal splitBy="words">
-              <p className="text-[#050505]/50">
-                Already have an account?{' '}
-                <Link to="/login" className="font-medium text-[#050505] hover:underline transition-colors">
-                  Sign in
-                </Link>
-              </p>
-            </SplitTextReveal>
+            <p className="text-[#050505]/50">
+              Already have an account?{' '}
+              <Link to="/login" className="font-medium text-[#050505] hover:underline transition-colors">
+                Sign in
+              </Link>
+            </p>
           </div>
         </div>
       </div>
