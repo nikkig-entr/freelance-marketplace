@@ -1,6 +1,7 @@
 import { Outlet } from '@tanstack/react-router';
 import { Header } from './Header';
 import { Footer } from '@/components/sections/Footer';
+import { PageTransitionCurtain } from '@/components/motion/PageTransitionCurtain';
 
 export function Layout() {
   return (
@@ -10,6 +11,7 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <PageTransitionCurtain />
     </div>
   );
 }

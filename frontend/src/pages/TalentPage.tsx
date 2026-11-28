@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearch, useNavigate } from '@tanstack/react-router';
 import { userService } from '@/services/api';
 import { User, UserRole } from '@/types';
-import { Link } from '@tanstack/react-router';
+import { useInteractiveOverlay } from '@/context/InteractiveOverlayContext';
 
 interface TalentFilters {
   search?: string;
@@ -148,6 +148,7 @@ const curatedFilteredTalent = [
 export function TalentPage() {
   const search = useSearch({ from: '/talent' }) as TalentSearch;
   const navigate = useNavigate();
+  const { openCaseModal } = useInteractiveOverlay();
   const [talent, setTalent] = useState<User[]>([]);
   const [page, setPage] = useState(1);
   const [pageSize] = useState(12);
@@ -258,16 +259,33 @@ export function TalentPage() {
   // Swiss Index Row Component - lusion.co style arrow motion
   function SwissIndexRow({ item }: { item: typeof indexListItems[0] }) {
     const [isHovered, setIsHovered] = useState(false);
-    const rowRef = useRef<HTMLAnchorElement>(null);
+    const rowRef = useRef<HTMLButtonElement>(null);
+
+    const handleClick = () => {
+      // Find the talent data
+      const freelancer = talent.find(t => t.id === item.id);
+      if (freelancer) {
+        openCaseModal({
+          id: String(freelancer.id),
+          number: String(item.index).padStart(2, '0'),
+          title: freelancer.full_name || 'Freelancer',
+          discipline: freelancer.skills?.[0] || 'General',
+          subtitle: freelancer.skills?.slice(0, 3).join(', ') || 'No skills listed',
+          image: freelancer.avatar_url || '/media/arch-01.jpg',
+          href: item.href,
+          rate: freelancer.hourly_rate ? `$${freelancer.hourly_rate}/hr` : undefined,
+          skills: freelancer.skills,
+        });
+      }
+    };
 
     return (
-      <Link
+      <button
         ref={rowRef}
-        to={item.href}
-        search={item.search}
+        onClick={handleClick}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={`relative flex items-center gap-4 py-4 px-6 border-b border-[var(--color-border)] last:border-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isHovered ? 'bg-[var(--glass-bg)] border-[var(--color-border-hover)]' : ''}`}
+        className={`relative flex items-center gap-4 py-4 px-6 border-b border-[var(--color-border)] last:border-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isHovered ? 'bg-[var(--glass-bg)] border-[var(--color-border-hover)]' : ''} cursor-pointer`}
         aria-label={`View ${item.title}`}
         style={{ gridColumn: '1 / -1', minHeight: '72px' }}
       >
@@ -302,18 +320,30 @@ export function TalentPage() {
             <path d="M5 12h14M12 5l7 7-7 7" />
           </svg>
         </div>
-      </Link>
+      </button>
     );
   }
 
   // Curated Practitioner Card
   function CuratedPractitionerCard({ practitioner, index }: { practitioner: typeof curatedShowcaseTalent[0]; index: number }) {
+    const handleClick = () => {
+      openCaseModal({
+        id: practitioner.id,
+        number: String(index + 1).padStart(2, '0'),
+        title: practitioner.name,
+        discipline: practitioner.discipline,
+        subtitle: practitioner.subtitle,
+        image: practitioner.image,
+        href: `/profile/${practitioner.id}`,
+        rate: practitioner.subtitle.match(/\$[\d]+\/hr/)?.[0],
+        skills: practitioner.discipline.split(' & ').map(s => s.trim()),
+      });
+    };
+
     return (
-      <Link
-        to="/profile/$userId"
-        params={{ userId: practitioner.id }}
-        search={{ tab: 'overview' }}
-        className="relative flex items-center gap-4 py-4 px-6 border-b border-[var(--color-border)] last:border-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[var(--glass-bg)] hover:border-[var(--color-border-hover)] group"
+      <button
+        onClick={handleClick}
+        className="relative flex items-center gap-4 py-4 px-6 border-b border-[var(--color-border)] last:border-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[var(--glass-bg)] hover:border-[var(--color-border-hover)] group cursor-pointer"
         aria-label={`View ${practitioner.name}`}
         style={{ gridColumn: '1 / -1', minHeight: '72px' }}
       >
@@ -339,7 +369,7 @@ export function TalentPage() {
             <path d="M5 12h14M12 5l7 7-7 7" />
           </svg>
         </div>
-      </Link>
+      </button>
     );
   }
 

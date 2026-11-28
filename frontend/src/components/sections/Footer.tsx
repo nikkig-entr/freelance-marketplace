@@ -1,6 +1,7 @@
 'use client';
 
 import { Link, useLocation } from '@tanstack/react-router';
+import { useInteractiveOverlay } from '@/context/InteractiveOverlayContext';
 
 const footerNav = [
   { name: 'PROJECTS', href: '/projects' },
@@ -11,6 +12,7 @@ const footerNav = [
 
 export function Footer() {
   const location = useLocation();
+  const { openCommissionDrawer } = useInteractiveOverlay();
 
   return (
     <footer className="border-t border-white/15 bg-[#050505]" data-lenis-prevent>
@@ -26,12 +28,12 @@ export function Footer() {
             </p>
           </div>
           <div className="flex flex-col md:flex-row items-start md:items-end gap-4 w-full md:w-auto">
-            <Link
-              to="/projects/create"
+            <button
+              onClick={() => openCommissionDrawer()}
               className="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 bg-white text-[#050505] font-mono text-xs font-bold uppercase tracking-[0.22em] hover:bg-neutral-200 transition-colors w-full sm:w-auto"
             >
               POST A BRIEF →
-            </Link>
+            </button>
           </div>
         </div>
 

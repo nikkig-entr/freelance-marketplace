@@ -38,11 +38,18 @@ export function Hero3DMonolith({
   const monolithRef = useRef<THREE.Group | null>(null);
   const slabsRef = useRef<SlabData[]>([]);
   const ringsRef = useRef<THREE.Mesh[]>([]);
+  const particlesRef = useRef<THREE.Points | null>(null);
+  const particlesGeometryRef = useRef<THREE.BufferGeometry | null>(null);
+  const particlesMaterialRef = useRef<THREE.PointsMaterial | null>(null);
+  const particlePositionsRef = useRef<Float32Array | null>(null);
+  const particleVelocitiesRef = useRef<Float32Array | null>(null);
+  const particleBasePositionsRef = useRef<Float32Array | null>(null);
   const timeRef = useRef(0);
   const isPausedRef = useRef(false);
   const scrollYRef = useRef(0);
   const pointerRef = useRef({ x: 0, y: 0 });
   const isInitializedRef = useRef(false);
+  const particleTimeRef = useRef(0);
 
   // Configuration
   const config = useMemo(() => ({
@@ -55,6 +62,8 @@ export function Hero3DMonolith({
     pointerInfluence: Math.max(width, height) * 0.35,
     pointerForce: Math.max(width, height) * 0.22,
     tiltMax: THREE.MathUtils.degToRad(16),
+    particleCount: 2400,
+    particleRadius: 3.5,
   }), [width, height]);
 
   // Initialize Three.js scene
@@ -108,10 +117,11 @@ export function Hero3DMonolith({
     monolithRef.current = monolith;
 
     // Materials - Shaded architectural brushed steel/concrete
+    // color: 0x525252, roughness: 0.82, metalness: 0.12
     const slabMaterial = new THREE.MeshStandardMaterial({
-      color: 0x6e6e6e,
-      roughness: 0.35,
-      metalness: 0.45,
+      color: 0x525252,
+      roughness: 0.82,
+      metalness: 0.12,
     });
 
     const edgeMaterial = new THREE.LineBasicMaterial({
@@ -166,7 +176,7 @@ export function Hero3DMonolith({
       mesh.rotation.x = (Math.random() - 0.5) * 0.05;
       mesh.rotation.z = (Math.random() - 0.5) * 0.05;
 
-      // Wireframe edges
+      // Wireframe edges - CRISP WHITE STROKES
       const edges = new THREE.EdgesGeometry(geometry);
       const wireframe = new THREE.LineSegments(edges, edgeMaterial.clone());
       wireframe.scale.copy(mesh.scale);
@@ -230,6 +240,71 @@ export function Hero3DMonolith({
 
     ringsRef.current = [ring1, ring2];
     slabsRef.current = slabs;
+
+    // ============ PARTICLE CLOUD - 2,400 particles geometric sphere/halo ============
+    const particleCount = config.particleCount;
+    const positions = new Float32Array(particleCount * 3);
+    const velocities = new Float32Array(particleCount * 3);
+    const basePositions = new Float32Array(particleCount * 3);
+    const sizes = new Float32Array(particleCount);
+    const alphas = new Float32Array(particleCount);
+
+    for (let i = 0; i < particleCount; i++) {
+      // Distribute particles in a spherical shell/halo around the monolith
+      // Using Fibonacci sphere distribution for even coverage
+      const phi = Math.acos(1 - 2 * (i + 0.5) / particleCount); // Polar angle
+      const theta = Math.PI * (1 + Math.sqrt(5)) * (i + 0.5);   // Azimuthal angle (golden angle)
+
+      // Base radius with some variation for halo thickness
+      const baseRadius = config.particleRadius + (Math.random() - 0.5) * 1.2; // 2.9 to 4.1
+
+      const x = baseRadius * Math.sin(phi) * Math.cos(theta);
+      const y = baseRadius * Math.sin(phi) * Math.sin(theta);
+      const z = baseRadius * Math.cos(phi);
+
+      positions[i * 3] = x;
+      positions[i * 3 + 1] = y;
+      positions[i * 3 + 2] = z;
+
+      basePositions[i * 3] = x;
+      basePositions[i * 3 + 1] = y;
+      basePositions[i * 3 + 2] = z;
+
+      velocities[i * 3] = 0;
+      velocities[i * 3 + 1] = 0;
+      velocities[i * 3 + 2] = 0;
+
+      sizes[i] = 0.8 + Math.random() * 1.2; // 0.8 to 2.0
+      alphas[i] = 0.3 + Math.random() * 0.5; // 0.3 to 0.8
+    }
+
+    const particlesGeometry = new THREE.BufferGeometry();
+    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    particlesGeometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+    particlesGeometry.setAttribute('alpha', new THREE.BufferAttribute(alphas, 1));
+
+    const particlesMaterial = new THREE.PointsMaterial({
+      color: 0xffffff,
+      size: 1,
+      transparent: true,
+      opacity: 1,
+      vertexColors: false,
+      sizeAttenuation: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+
+    const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+    particles.position.set(0, 0.25, 0); // Center with monolith
+    scene.add(particles);
+
+    particlesRef.current = particles;
+    particlesGeometryRef.current = particlesGeometry;
+    particlesMaterialRef.current = particlesMaterial;
+    particlePositionsRef.current = positions;
+    particleVelocitiesRef.current = velocities;
+    particleBasePositionsRef.current = basePositions;
+
     isInitializedRef.current = true;
   };
 
@@ -278,10 +353,19 @@ export function Hero3DMonolith({
     const monolith = monolithRef.current;
     const slabs = slabsRef.current;
     const rings = ringsRef.current;
+    const particles = particlesRef.current;
+    const particlesGeometry = particlesGeometryRef.current;
+    const positions = particlePositionsRef.current;
+    const velocities = particleVelocitiesRef.current;
+    const basePositions = particleBasePositionsRef.current;
 
-    if (!renderer || !scene || !camera || !monolith || !slabs.length) return;
+    if (!renderer || !scene || !camera || !monolith || !slabs.length || !particles || !positions || !velocities || !basePositions) {
+      animationRef.current = requestAnimationFrame(animate);
+      return;
+    }
 
     timeRef.current += 1 / 60;
+    particleTimeRef.current += 1 / 60;
 
     // Scroll progress from window.scrollY (passive read, zero React state)
     const scrollY = window.scrollY;
@@ -325,6 +409,120 @@ export function Hero3DMonolith({
         ring.rotation.y += speed * 0.3;
         ring.rotation.z += speed;
       });
+    }
+
+    // ============ UPDATE PARTICLE CLOUD ============
+    const particleCount = config.particleCount;
+    const t = particleTimeRef.current;
+
+    for (let i = 0; i < particleCount; i++) {
+      const i3 = i * 3;
+
+      // Base position
+      const baseX = basePositions[i3];
+      const baseY = basePositions[i3 + 1];
+      const baseZ = basePositions[i3 + 2];
+
+      // Current position
+      let x = positions[i3];
+      let y = positions[i3 + 1];
+      let z = positions[i3 + 2];
+
+      // Velocity
+      let vx = velocities[i3];
+      let vy = velocities[i3 + 1];
+      let vz = velocities[i3 + 2];
+
+      // ---- SWIRL MOTION (always active when not reduced motion) ----
+      if (!reduceMotion) {
+        // Slow orbital rotation around Y axis
+        const swirlSpeed = 0.00015;
+        const swirlAngle = t * swirlSpeed + i * 0.01;
+        const cosA = Math.cos(swirlAngle);
+        const sinA = Math.sin(swirlAngle);
+        const rx = baseX * cosA - baseZ * sinA;
+        const rz = baseX * sinA + baseZ * cosA;
+
+        // Vertical breathing
+        const breathe = Math.sin(t * 0.0008 + i * 0.05) * 0.15;
+        const targetX = rx;
+        const targetY = baseY + breathe;
+        const targetZ = rz;
+
+        // Spring toward swirl target
+        const springK = 0.02;
+        vx += (targetX - x) * springK;
+        vy += (targetY - y) * springK;
+        vz += (targetZ - z) * springK;
+      }
+
+      // ---- POINTER MAGNETIC REPULSION/SWIRL ----
+      if (pointer && !reduceMotion) {
+        const dx = x - pointer.x * 0.002;
+        const dy = y - pointer.y * 0.002;
+        const dist2D = Math.sqrt(dx * dx + dy * dy);
+        const influenceRadius = config.pointerInfluence * 0.0025;
+
+        if (dist2D < influenceRadius && dist2D > 0.01) {
+          const force = (1 - dist2D / influenceRadius) * config.pointerForce * 0.0008;
+          const angle = Math.atan2(dy, dx);
+          // Repel radially + swirl tangentially
+          const tangentialAngle = angle + Math.PI / 2;
+          vx += Math.cos(tangentialAngle) * force * 0.5 + Math.cos(angle) * force * 0.3;
+          vy += Math.sin(tangentialAngle) * force * 0.3;
+          vz += Math.cos(angle) * force * 0.2;
+        }
+      }
+
+      // ---- SCROLL DISPERSION (radial explosion) ----
+      if (easedProgress > 0) {
+        const dispersionFactor = easedProgress * 2.5;
+        const radialDist = Math.sqrt(baseX * baseX + baseY * baseY + baseZ * baseZ);
+        if (radialDist > 0.01) {
+          const dirX = baseX / radialDist;
+          const dirY = baseY / radialDist;
+          const dirZ = baseZ / radialDist;
+          vx += dirX * dispersionFactor * 0.02;
+          vy += dirY * dispersionFactor * 0.02;
+          vz += dirZ * dispersionFactor * 0.02;
+        }
+      }
+
+      // ---- SPRING BACK TO BASE (when not scrolling/pointer) ----
+      const returnSpringK = 0.015;
+      const damping = 0.92;
+
+      vx += (baseX - x) * returnSpringK;
+      vy += (baseY - y) * returnSpringK;
+      vz += (baseZ - z) * returnSpringK;
+
+      vx *= damping;
+      vy *= damping;
+      vz *= damping;
+
+      // Update position
+      x += vx;
+      y += vy;
+      z += vz;
+
+      positions[i3] = x;
+      positions[i3 + 1] = y;
+      positions[i3 + 2] = z;
+
+      velocities[i3] = vx;
+      velocities[i3 + 1] = vy;
+      velocities[i3 + 2] = vz;
+    }
+
+    // Update particle geometry
+    if (particlesGeometry) {
+      particlesGeometry.attributes.position.needsUpdate = true;
+    }
+
+    // Rotate entire particle cloud slowly
+    if (!reduceMotion) {
+      particles.rotation.y += 0.00005;
+      particles.rotation.x += 0.00002;
     }
 
     // Update each slab with scroll-driven explosion
@@ -480,6 +678,12 @@ export function Hero3DMonolith({
             obj.material.dispose();
           }
         }
+        if (obj instanceof THREE.Points) {
+          obj.geometry.dispose();
+          if (obj.material instanceof THREE.Material) {
+            obj.material.dispose();
+          }
+        }
       });
     };
   }, [width, height, reduceMotion]);
@@ -516,7 +720,7 @@ export function Hero3DMonolith({
       style={{ width: '100%', height: '100%' }}
       aria-hidden="true"
       role="img"
-      aria-label="Architectural monolith sculpture - interactive 3D WebGL"
+      aria-label="Architectural monolith sculpture with particle halo - interactive 3D WebGL"
     >
       <canvas
         ref={canvasRef}

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearch, useNavigate } from '@tanstack/react-router';
 import { projectService } from '@/services/api';
 import { Project, ProjectStatus } from '@/types';
-import { Link } from '@tanstack/react-router';
+import { useInteractiveOverlay } from '@/context/InteractiveOverlayContext';
 
 interface ProjectFilters {
   search?: string;
@@ -129,6 +129,7 @@ const curatedFilteredProjects = [
 export function ProjectsPage() {
   const search = useSearch({ from: '/projects' }) as ProjectsSearch;
   const navigate = useNavigate();
+  const { openCaseModal } = useInteractiveOverlay();
   const [projects, setProjects] = useState<Project[]>([]);
   const [page, setPage] = useState(1);
   const [pageSize] = useState(12);
@@ -239,16 +240,32 @@ export function ProjectsPage() {
   // Swiss Index Row Component - lusion.co style arrow motion
   function SwissIndexRow({ item }: { item: typeof indexListItems[0] }) {
     const [isHovered, setIsHovered] = useState(false);
-    const rowRef = useRef<HTMLAnchorElement>(null);
+    const rowRef = useRef<HTMLButtonElement>(null);
+
+    const handleClick = () => {
+      // Find the project data
+      const project = projects.find(p => p.id === item.id);
+      if (project) {
+        openCaseModal({
+          id: String(project.id),
+          number: String(item.index).padStart(2, '0'),
+          title: project.title,
+          discipline: project.category || 'General',
+          subtitle: project.description?.slice(0, 120) || '',
+          image: project.attachments?.[0]?.url || '/media/arch-01.jpg',
+          href: item.href,
+          budget: project.budget_max ? `$${(project.budget_max / 100).toLocaleString()}` : undefined,
+        });
+      }
+    };
 
     return (
-      <Link
+      <button
         ref={rowRef}
-        to={item.href}
-        search={item.search}
+        onClick={handleClick}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={`relative flex items-center gap-4 py-4 px-6 border-b border-[var(--color-border)] last:border-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isHovered ? 'bg-[var(--glass-bg)] border-[var(--color-border-hover)]' : ''}`}
+        className={`relative flex items-center gap-4 py-4 px-6 border-b border-[var(--color-border)] last:border-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isHovered ? 'bg-[var(--glass-bg)] border-[var(--color-border-hover)]' : ''} cursor-pointer`}
         aria-label={`View ${item.title}`}
         style={{ gridColumn: '1 / -1', minHeight: '72px' }}
       >
@@ -283,18 +300,29 @@ export function ProjectsPage() {
             <path d="M5 12h14M12 5l7 7-7 7" />
           </svg>
         </div>
-      </Link>
+      </button>
     );
   }
 
   // Curated Project Card
   function CuratedProjectCard({ project, index }: { project: typeof curatedShowcaseProjects[0]; index: number }) {
+    const handleClick = () => {
+      openCaseModal({
+        id: project.id,
+        number: String(index + 1).padStart(2, '0'),
+        title: project.title,
+        discipline: 'Architecture & Spatial',
+        subtitle: project.subtitle,
+        image: project.image,
+        href: `/projects/${project.id}`,
+        budget: project.subtitle.match(/\$[\d.]+[MK]/)?.[0],
+      });
+    };
+
     return (
-      <Link
-        to="/projects/$projectId"
-        params={{ projectId: String(project.id) }}
-        search={{ tab: 'details' }}
-        className="relative flex items-center gap-4 py-4 px-6 border-b border-[var(--color-border)] last:border-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[var(--glass-bg)] hover:border-[var(--color-border-hover)] group"
+      <button
+        onClick={handleClick}
+        className="relative flex items-center gap-4 py-4 px-6 border-b border-[var(--color-border)] last:border-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[var(--glass-bg)] hover:border-[var(--color-border-hover)] group cursor-pointer"
         aria-label={`View ${project.title}`}
         style={{ gridColumn: '1 / -1', minHeight: '72px' }}
       >
@@ -320,7 +348,7 @@ export function ProjectsPage() {
             <path d="M5 12h14M12 5l7 7-7 7" />
           </svg>
         </div>
-      </Link>
+      </button>
     );
   }
 
@@ -702,7 +730,47 @@ export function ProjectsPage() {
                   ) : indexListItems.length === 0 && hasActiveFilters ? (
                     /* Curated Filtered Commissions - Rich, Active, Authoritative */
                     curatedFilteredProjects.map((project, i) => (
-                      <CuratedProjectCard key={project.id} project={project} index={i} />
+                      <button
+                        key={project.id}
+                        onClick={() => {
+                          openCaseModal({
+                            id: project.id,
+                            number: String(i + 1).padStart(2, '0'),
+                            title: project.title,
+                            discipline: 'Architecture & Spatial',
+                            subtitle: project.subtitle,
+                            image: project.image,
+                            href: `/projects/${project.id}`,
+                            budget: project.subtitle.match(/\$[\d.]+[MK]/)?.[0],
+                          });
+                        }}
+                        className="relative flex items-center gap-4 py-4 px-6 border-b border-[var(--color-border)] last:border-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[var(--glass-bg)] hover:border-[var(--color-border-hover)] group cursor-pointer"
+                        aria-label={`View ${project.title}`}
+                        style={{ gridColumn: '1 / -1', minHeight: '72px' }}
+                      >
+                        <span className="font-mono text-headline-5 font-extrabold text-[var(--color-text-subtle)] tabular-nums w-10 text-right select-none transition-all duration-300" aria-hidden="true">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        <div className="flex-1 min-w-0 overflow-hidden pr-12">
+                          <p className="font-heading font-semibold text-[var(--color-text)] text-headline-6 leading-snug truncate transition-colors duration-300">
+                            {project.title}
+                          </p>
+                          <p className="mt-1 text-body-sm text-[var(--color-text-muted)] line-clamp-1 truncate transition-colors duration-300">
+                            {project.subtitle}
+                          </p>
+                        </div>
+                        <div className="absolute right-6 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center border border-[var(--color-border)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] bg-transparent text-[var(--color-text-subtle)] opacity-0 group-hover:opacity-100 group-hover:bg-[var(--color-white)] group-hover:text-[var(--color-bg)] group-hover:border-[var(--color-white)]"
+                          style={{
+                            transform: 'translate(-50%, -50%) scale(0.8)',
+                            opacity: 0,
+                          }}
+                          aria-hidden="true"
+                        >
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7" />
+                          </svg>
+                        </div>
+                      </button>
                     ))
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-0">

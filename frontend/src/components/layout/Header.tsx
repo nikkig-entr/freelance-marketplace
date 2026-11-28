@@ -8,6 +8,7 @@ import { XIcon } from 'lucide-react';
 import { BrandLogo, BrandWordmark } from '@/components/ui/BrandLogo';
 import { DualLayerTextRoll } from '@/components/motion/DualLayerTextRoll';
 import { useLenis } from '@/hooks/useLenis';
+import { useInteractiveOverlay } from '@/context/InteractiveOverlayContext';
 
 const navigation = [
   { index: '01', name: 'PROJECTS', href: '/projects', roles: ['client', 'freelancer', 'admin'] },
@@ -26,6 +27,7 @@ const adminNavigation = [
 
 export function Header() {
   const { user, logout, isLoading } = useAuth();
+  const { openCommissionDrawer } = useInteractiveOverlay();
   useWebSocket(); // Keep connection alive
   const navigate = useNavigate();
   const location = useLocation();
@@ -176,13 +178,15 @@ export function Header() {
 
             {/* Start Project CTA - Sharp rectangular button */}
             {((user && (user.role === 'client' || user.role === 'admin')) || !user) && (
-              <Link
-                to={user ? '/projects/create' : '/register'}
+              <button
+                onClick={() => {
+                  openCommissionDrawer();
+                  closeMobileMenu();
+                }}
                 className="ml-2 border border-[var(--color-white)] px-5 py-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--color-text)] hover:bg-[var(--color-white)] hover:text-[var(--color-bg)] transition-all duration-200 min-h-[44px] flex items-center justify-center"
-                onClick={closeMobileMenu}
               >
                 START PROJECT
-              </Link>
+              </button>
             )}
           </nav>
 
@@ -386,11 +390,15 @@ export function Header() {
             {/* Drawer Footer - CTA for non-authenticated */}
             {!user && (
               <div className="p-6 border-t border-[var(--color-border)] space-y-3">
-                <Link to="/register" onClick={closeMobileMenu}>
-                  <button className="w-full min-h-[56px] px-6 py-3 font-mono text-xs uppercase tracking-[0.2em] border border-[var(--color-white)] bg-[var(--color-white)] text-[var(--color-bg)] hover:bg-[var(--color-gray-100)] transition-colors">
-                    Get Started
-                  </button>
-                </Link>
+                <button
+                  onClick={() => {
+                    openCommissionDrawer();
+                    closeMobileMenu();
+                  }}
+                  className="w-full min-h-[56px] px-6 py-3 font-mono text-xs uppercase tracking-[0.2em] border border-[var(--color-white)] bg-[var(--color-white)] text-[var(--color-bg)] hover:bg-[var(--color-gray-100)] transition-colors"
+                >
+                  Get Started
+                </button>
                 <Link to="/login" onClick={closeMobileMenu}>
                   <button className="w-full min-h-[56px] px-6 py-3 font-mono text-xs uppercase tracking-[0.2em] border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--glass-bg)] hover:border-[var(--color-border-hover)] transition-colors">
                     Sign in

@@ -10,11 +10,11 @@ interface NumericPreloaderProps {
 }
 
 const CURTAIN_COUNT = 5;
-const COUNTER_DURATION = 550;      // 550ms counter: 000 → 100
-const LOGO_DRAW_DURATION = 0.55;   // 550ms logo path draw
-const CURTAIN_DURATION = 0.35;     // 350ms curtain retraction (faster)
-const STAGGER_DELAY = 50;          // 50ms stagger between curtains (faster)
-const FAILSAFE_TIMEOUT = 1100;     // 1100ms hard failsafe (target unmount ~950ms)
+const COUNTER_DURATION = 450;      // 450ms counter: 0000 → 0100
+const LOGO_DRAW_DURATION = 0.45;   // 450ms logo path draw
+const CURTAIN_DURATION = 0.30;     // 300ms curtain retraction
+const STAGGER_DELAY = 40;          // 40ms stagger between curtains
+const FAILSAFE_TIMEOUT = 850;      // 850ms hard failsafe (target unmount ~780ms)
 const CURTAIN_EASE = [0.76, 0, 0.24, 1] as const;
 const COUNTER_EASE = (t: number) => 1 - Math.pow(1 - t, 4);
 const LOGO_EASE = [0.16, 1, 0.3, 1] as const;
@@ -84,7 +84,7 @@ export function NumericPreloader({
           setIsUnmounted(true);
           setPreloaderComplete?.(true);
           onComplete?.();
-        }, 100);
+        }, 50);
         return;
       }
 
@@ -121,7 +121,7 @@ export function NumericPreloader({
       setLogoDrawProgress(1);
     }, LOGO_DRAW_DURATION * 1000);
 
-    // Hard failsafe: force completion at 1200ms if animation hasn't finished
+    // Hard failsafe: force completion at 850ms if animation hasn't finished
     failsafeTimerRef.current = setTimeout(() => {
       if (counterRef.current < 100) {
         counterRef.current = 100;
@@ -158,7 +158,7 @@ export function NumericPreloader({
         initial={{ opacity: 1 }}
         exit={{
           opacity: 0,
-          transition: { duration: 0.2, ease: LOGO_EASE }
+          transition: { duration: 0.15, ease: LOGO_EASE }
         }}
         className="fixed inset-0 z-[99999] bg-[#050505] pointer-events-none"
         role="status"
@@ -209,9 +209,9 @@ export function NumericPreloader({
             </div>
           </div>
 
-          {/* Counter: 000 → 100 */}
+          {/* Counter: 0000 → 0100 */}
           <div className="font-mono text-[clamp(3rem,8vw,6rem)] font-extrabold tracking-[0.15em] text-white tabular-nums select-none">
-            {String(counter).padStart(3, '0')}
+            {String(counter).padStart(4, '0')}
           </div>
 
           {/* Telemetry */}
@@ -219,7 +219,7 @@ export function NumericPreloader({
             className="font-mono text-xs tracking-[0.3em] uppercase text-white/40 mt-6"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: LOGO_EASE, delay: 0.3 }}
+            transition={{ duration: 0.5, ease: LOGO_EASE, delay: 0.25 }}
           >
             [ INITIALIZING ARCHIVE ]
           </motion.p>

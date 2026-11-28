@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useInteractiveOverlay } from '@/context/InteractiveOverlayContext';
 
 interface SliceItem {
   id: string;
@@ -92,6 +93,10 @@ export function SliceStripGallery() {
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const { openCaseModal } = useInteractiveOverlay();
+
+  // Only render the appropriate number of slices for mobile
+  const visibleSlides = isMobile ? SLIDES.slice(0, 5) : SLIDES;
 
   // Detect mobile viewport
   useEffect(() => {
@@ -106,8 +111,22 @@ export function SliceStripGallery() {
   const handleSliceClick = useCallback((index: number) => {
     if (isMobile) {
       setActiveIdx((prev) => (prev === index ? null : index));
+    } else {
+      // Open case modal on desktop click
+      const slide = visibleSlides[index];
+      if (slide) {
+        openCaseModal({
+          id: slide.id,
+          number: slide.number,
+          title: slide.title,
+          discipline: slide.discipline,
+          subtitle: slide.subtitle,
+          image: slide.image,
+          href: slide.href,
+        });
+      }
     }
-  }, [isMobile]);
+  }, [isMobile, visibleSlides, openCaseModal]);
 
   const handleSliceMouseEnter = useCallback((index: number) => {
     if (!isMobile) {
@@ -122,9 +141,6 @@ export function SliceStripGallery() {
   }, [isMobile]);
 
   const activeSlide = useMemo(() => SLIDES[activeIdx ?? 0], [activeIdx]);
-
-  // Only render the appropriate number of slices for mobile
-  const visibleSlides = isMobile ? SLIDES.slice(0, 5) : SLIDES;
 
   return (
     <section
