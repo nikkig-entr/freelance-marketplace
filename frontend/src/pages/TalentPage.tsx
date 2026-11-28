@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearch, useNavigate } from '@tanstack/react-router';
 import { userService } from '@/services/api';
 import { User, UserRole } from '@/types';
-import { useInteractiveOverlay } from '@/context/InteractiveOverlayContext';
+import { useInteractiveOverlay } from '@/contexts/InteractiveOverlayContext';
 
 interface TalentFilters {
   search?: string;

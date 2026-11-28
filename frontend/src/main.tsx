@@ -7,6 +7,7 @@ import { router } from './router'
 import { AuthProvider } from './contexts/AuthContext'
 import { WebSocketProvider } from './contexts/WebSocketContext'
 import { PreloaderProvider } from './contexts/PreloaderContext'
+import { InteractiveOverlayProvider } from './contexts/InteractiveOverlayContext'
 import { useLenis } from './hooks/useLenis'
 import './styles/index.css'
 
@@ -28,33 +29,35 @@ function AppRoot() {
     <PreloaderProvider>
       <AuthProvider>
         <WebSocketProvider>
-          <RouterProvider router={router} />
-          <Toaster
-            position="top-right"
-            toastOptions={{
-              duration: 4000,
-              style: {
-                background: 'var(--color-bg-elevated)',
-                color: 'var(--color-text)',
-                boxShadow: 'var(--shadow-xl)',
-                borderRadius: '0',
-                padding: '1rem',
-                border: '1px solid var(--color-border)',
-              },
-              success: {
-                iconTheme: {
-                  primary: 'var(--color-white)',
-                  secondary: 'var(--color-bg)',
+          <InteractiveOverlayProvider>
+            <RouterProvider router={router} />
+            <Toaster
+              position="top-right"
+              toastOptions={{
+                duration: 4000,
+                style: {
+                  background: 'var(--color-bg-elevated)',
+                  color: 'var(--color-text)',
+                  boxShadow: 'var(--shadow-xl)',
+                  borderRadius: '0',
+                  padding: '1rem',
+                  border: '1px solid var(--color-border)',
                 },
-              },
-              error: {
-                iconTheme: {
-                  primary: 'var(--color-white)',
-                  secondary: 'var(--color-bg)',
+                success: {
+                  iconTheme: {
+                    primary: 'var(--color-white)',
+                    secondary: 'var(--color-bg)',
+                  },
                 },
-              },
-            }}
-          />
+                error: {
+                  iconTheme: {
+                    primary: 'var(--color-white)',
+                    secondary: 'var(--color-bg)',
+                  },
+                },
+              }}
+            />
+          </InteractiveOverlayProvider>
         </WebSocketProvider>
       </AuthProvider>
     </PreloaderProvider>

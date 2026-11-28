@@ -1,6 +1,8 @@
 'use client';
 
 import { createContext, useContext, useState, ReactNode, useCallback } from 'react';
+import { CommissionDrawer } from '@/components/ui/CommissionDrawer';
+import { ArchiveDetailModal } from '@/components/ui/ArchiveDetailModal';
 
 export interface ShowcaseItem {
   id: string;
@@ -30,7 +32,19 @@ interface InteractiveOverlayContextValue {
   closeCaseModal: () => void;
 }
 
-export const InteractiveOverlayContext = createContext<InteractiveOverlayContextValue | undefined>(undefined);
+// Safe fallback for when hook is called outside provider (e.g., during SSR or testing)
+const fallbackContext: InteractiveOverlayContextValue = {
+  isCommissionDrawerOpen: false,
+  openCommissionDrawer: () => {},
+  closeCommissionDrawer: () => {},
+  commissionDrawerDefaultDiscipline: null,
+  isCaseModalOpen: false,
+  caseModalItem: null,
+  openCaseModal: () => {},
+  closeCaseModal: () => {},
+};
+
+export const InteractiveOverlayContext = createContext<InteractiveOverlayContextValue>(fallbackContext);
 
 export function InteractiveOverlayProvider({ children }: { children: ReactNode }) {
   const [isCommissionDrawerOpen, setIsCommissionDrawerOpen] = useState(false);
@@ -88,14 +102,13 @@ export function InteractiveOverlayProvider({ children }: { children: ReactNode }
       }}
     >
       {children}
+      <CommissionDrawer />
+      <ArchiveDetailModal />
     </InteractiveOverlayContext.Provider>
   );
 }
 
 export function useInteractiveOverlay() {
   const context = useContext(InteractiveOverlayContext);
-  if (!context) {
-    throw new Error('useInteractiveOverlay must be used within an InteractiveOverlayProvider');
-  }
-  return context;
+  return context ?? fallbackContext;
 }

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { XIcon } from 'lucide-react';
-import { useInteractiveOverlay } from '@/context/InteractiveOverlayContext';
+import { useInteractiveOverlay } from '@/contexts/InteractiveOverlayContext';
 import { Button } from '@/components/ui/Button';
 
 export function ArchiveDetailModal() {

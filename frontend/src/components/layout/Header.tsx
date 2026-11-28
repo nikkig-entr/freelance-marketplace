@@ -8,7 +8,7 @@ import { XIcon } from 'lucide-react';
 import { BrandLogo, BrandWordmark } from '@/components/ui/BrandLogo';
 import { DualLayerTextRoll } from '@/components/motion/DualLayerTextRoll';
 import { useLenis } from '@/hooks/useLenis';
-import { useInteractiveOverlay } from '@/context/InteractiveOverlayContext';
+import { useInteractiveOverlay } from '@/contexts/InteractiveOverlayContext';
 
 const navigation = [
   { index: '01', name: 'PROJECTS', href: '/projects', roles: ['client', 'freelancer', 'admin'] },

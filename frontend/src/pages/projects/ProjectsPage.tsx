@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearch, useNavigate } from '@tanstack/react-router';
 import { projectService } from '@/services/api';
 import { Project, ProjectStatus } from '@/types';
-import { useInteractiveOverlay } from '@/context/InteractiveOverlayContext';
+import { useInteractiveOverlay } from '@/contexts/InteractiveOverlayContext';
 
 interface ProjectFilters {
   search?: string;

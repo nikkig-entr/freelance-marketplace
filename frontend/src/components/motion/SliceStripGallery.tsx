@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useInteractiveOverlay } from '@/context/InteractiveOverlayContext';
+import { useInteractiveOverlay } from '@/contexts/InteractiveOverlayContext';
 
 interface SliceItem {
   id: string;
