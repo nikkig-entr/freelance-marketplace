@@ -12,30 +12,36 @@ const footerNav = [
 
 export function Footer() {
   const location = useLocation();
-  const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-[var(--color-border)] bg-[var(--color-bg)]" data-lenis-prevent>
+    <footer className="border-t border-white/15 bg-[#050505]" data-lenis-prevent>
       <div className="w-full">
         {/* Top CTA Band */}
-        <div className="px-4 md:px-8 pt-16 md:pt-24 pb-12 flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
-          <p className="font-editorial italic font-light text-[var(--color-text-muted)] leading-relaxed tracking-[0.01em] text-[clamp(1.125rem,2vw,1.5rem)] max-w-md">
-            Commission an independent team.
-          </p>
-          <Link
-            to="/projects/create"
-            className="inline-flex items-center justify-center gap-2 border border-[var(--color-white)] px-7 py-3.5 font-mono text-xs uppercase tracking-[0.22em] text-[var(--color-text)] hover:bg-[var(--color-white)] hover:text-[var(--color-bg)] transition-all duration-300 min-h-[48px] w-full sm:w-auto"
-          >
-            POST A BRIEF
-          </Link>
+        <div className="px-4 md:px-8 py-16 md:py-24 border-b border-white/15 flex flex-col md:flex-row items-start md:items-end justify-between gap-8">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400 mb-4">
+              [ 05 / INITIATE COMMISSION ]
+            </p>
+            <p className="font-['Instrument_Serif'] italic text-4xl md:text-6xl text-white leading-[1.1] tracking-[-0.02em] max-w-2xl">
+              Commission an independent team.
+            </p>
+          </div>
+          <div className="flex flex-col md:flex-row items-start md:items-end gap-4 w-full md:w-auto">
+            <BrandLogo size={48} strokeWidth={2} className="flex-shrink-0" />
+            <Link
+              to="/projects/create"
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 bg-white text-[#050505] font-mono text-xs font-bold uppercase tracking-[0.22em] hover:bg-neutral-200 transition-colors w-full sm:w-auto"
+            >
+              POST A BRIEF →
+            </Link>
+          </div>
         </div>
 
-        {/* Edge-to-edge monumental wordmark with BrandLogo - responsive SVG with zero clipping */}
-        <div className="px-4 md:px-8 border-b border-[var(--color-border)] pb-6 flex items-center justify-center gap-4">
-          <BrandLogo size={48} strokeWidth={2} className="flex-shrink-0" />
+        {/* Full-bleed edge-to-edge responsive SVG wordmark */}
+        <div className="px-4 md:px-8 pt-8 pb-4 overflow-hidden">
           <svg
             viewBox="0 0 1400 150"
-            className="w-full h-auto block select-none flex-1"
+            className="w-full h-auto block select-none"
             aria-label="FREELANCEHUB"
             role="img"
           >
@@ -47,10 +53,9 @@ export function Footer() {
               lengthAdjust="spacingAndGlyphs"
               fill="#FFFFFF"
               style={{
-                fontFamily: "'Unbounded', 'Syne', sans-serif",
+                fontFamily: "'Syne', sans-serif",
                 fontWeight: 800,
                 fontSize: '146px',
-                letterSpacing: '-0.03em',
               }}
             >
               FREELANCEHUB
@@ -58,12 +63,12 @@ export function Footer() {
           </svg>
         </div>
 
-        {/* Bottom hairline bar */}
-        <div className="px-4 md:px-8 py-6 flex flex-col sm:flex-row justify-between items-center gap-4 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--color-text-subtle)]">
+        {/* Single bottom hairline bar */}
+        <div className="px-4 md:px-8 py-6 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-400">
           {/* Copyright */}
           <div className="flex-shrink-0">
-            <p className="text-[var(--color-text-subtle)]">
-              © {currentYear} FREELANCEHUB ARCHIVE
+            <p className="text-neutral-400">
+              © 2026 FREELANCEHUB ARCHIVE
             </p>
           </div>
 
@@ -75,7 +80,7 @@ export function Footer() {
                 <Link
                   key={item.name}
                   to={item.href}
-                  className={`transition-colors ${isActive ? 'text-[var(--color-white)]' : 'text-[var(--color-text-subtle)] hover:text-[var(--color-white)]'}`}
+                  className={`transition-colors ${isActive ? 'text-white' : 'text-neutral-400 hover:text-white'}`}
                   aria-current={isActive ? 'page' : undefined}
                 >
                   <span className="font-mono text-xs uppercase tracking-[0.22em] whitespace-nowrap">

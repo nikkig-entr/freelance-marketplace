@@ -4,14 +4,14 @@ import { useRef, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from '@tanstack/react-router';
 import { CinemaMedia } from '@/components/ui/CinemaMedia';
+import { DualLayerTextRoll } from '@/components/motion/DualLayerTextRoll';
 
 const indexItems = [
   {
     id: 'idx-1',
     number: '01',
     title: 'Architecture & Spatial',
-    subtitle: 'Architects, urban planners, spatial designers — mastering the built environment',
-    counter: '42 PROJECTS',
+    subtitle: 'Pavilions, parametric facades, structural interiors, exhibition spaces',
     image: '/media/arch-02.jpg',
     href: '/projects',
   },
@@ -19,8 +19,7 @@ const indexItems = [
     id: 'idx-2',
     number: '02',
     title: 'Digital Product Systems',
-    subtitle: 'Product designers, design systems engineers, UX architects — systematic digital craft',
-    counter: '38 PROJECTS',
+    subtitle: 'Design systems, spatial interfaces, editorial commerce, product architecture',
     image: '/media/arch-04.jpg',
     href: '/projects',
   },
@@ -28,8 +27,7 @@ const indexItems = [
     id: 'idx-3',
     number: '03',
     title: 'Creative Direction',
-    subtitle: 'Art directors, brand strategists, creative technologists — vision made tangible',
-    counter: '29 PROJECTS',
+    subtitle: 'Visual identity, art direction, typographic systems, brand monographs',
     image: '/media/arch-06.jpg',
     href: '/projects',
   },
@@ -37,8 +35,7 @@ const indexItems = [
     id: 'idx-4',
     number: '04',
     title: 'Engineering & WebGL',
-    subtitle: 'Creative developers, WebGL engineers, three.js specialists — code as craft',
-    counter: '35 PROJECTS',
+    subtitle: 'Real-time shaders, interactive 3D experiences, high-frequency frontends',
     image: '/media/arch-08.jpg',
     href: '/projects',
   },
@@ -70,7 +67,7 @@ export function InteractiveIndexSection() {
   return (
     <section
       ref={containerRef}
-      className="w-full py-16 md:py-24 px-4 md:px-8 border-b border-[var(--color-border)]"
+      className="relative w-full bg-[#050505] border-b border-white/15 py-16 md:py-24 px-4 md:px-8"
       data-lenis-prevent
     >
       <div className="container w-full">
@@ -83,18 +80,22 @@ export function InteractiveIndexSection() {
             transition: 'opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
           }}
         >
-          <p className="font-mono text-xs text-[var(--color-text-subtle)] tracking-wider uppercase mb-2">
-            [ 02 / SELECTED DISCIPLINES & ARCHIVE ]
+          <p className="font-mono text-xs text-neutral-400 tracking-wider uppercase mb-2">
+            [ 04 / DISCIPLINE INDEX ]
           </p>
+          <h2 className="font-['Syne'] font-extrabold uppercase text-3xl md:text-5xl tracking-tight text-white">
+            Explore by Practice
+          </h2>
         </div>
 
-        {/* Full-bleed rows */}
+        {/* Full-bleed hairline-divided rows */}
         <div className="relative">
           {indexItems.map((item, index) => {
             const isHovered = hoveredIndex === index;
             const isAdjacentHovered = hoveredIndex !== null && hoveredIndex !== index;
             const isMobileExpanded = mobileExpandedIndex === index;
             const isLast = index === indexItems.length - 1;
+            const isDesktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
 
             return (
               <motion.div
@@ -117,7 +118,7 @@ export function InteractiveIndexSection() {
                 }}
                 onClick={() => {
                   if (!window.matchMedia('(pointer: fine)').matches) {
-                    setMobileExpandedIndex(prev => prev === index ? null : index);
+                    setMobileExpandedIndex((prev) => (prev === index ? null : index));
                     setHoveredIndex(null);
                   }
                 }}
@@ -125,35 +126,30 @@ export function InteractiveIndexSection() {
                 {/* Row Content */}
                 <Link
                   to={item.href}
-                  className="flex items-center justify-between w-full py-8 md:py-10 border-t border-[var(--color-border)] transition-colors hover:bg-[var(--glass-bg)]"
+                  className="flex items-center justify-between w-full py-8 md:py-10 border-t border-white/15 last:border-b border-white/15 transition-colors hover:bg-white/5"
                   style={{
-                    paddingRight: window.matchMedia('(min-width: 1024px)').matches && isHovered ? '520px' : '24px',
+                    paddingRight: isDesktop && isHovered ? '520px' : '24px',
                   }}
                 >
-                  {/* Left: Number + Title + Subtitle + Counter */}
+                  {/* Left: Number + Title + Subtitle */}
                   <div className="flex flex-col gap-3 md:gap-4 min-w-0 pr-8 md:pr-12">
-                    <span className="font-mono text-xs text-[var(--color-text-subtle)] tracking-widest uppercase">
+                    <span className="font-mono text-xs text-neutral-400 tracking-widest uppercase">
                       {item.number}
                     </span>
-                    <motion.h3
-                      className="font-heading font-extrabold uppercase tracking-[-0.02em] leading-[0.95] text-[var(--color-white)] text-[clamp(1.5rem,3vw,2.5rem)]"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: index * 0.1 }}
+                    <DualLayerTextRoll
+                      index={item.number}
+                      className="font-['Syne'] font-extrabold uppercase tracking-[-0.02em] leading-[0.95] text-white text-[clamp(1.5rem,3vw,2.5rem)]"
                     >
                       {item.title}
-                    </motion.h3>
-                    <p className="font-editorial italic font-light text-[var(--color-text-muted)] leading-relaxed tracking-[0.01em] text-[clamp(0.875rem,1.2vw,1rem)] max-w-[480px]">
+                    </DualLayerTextRoll>
+                    <p className="font-['Instrument_Serif'] italic font-light text-neutral-400 leading-relaxed tracking-[0.01em] text-[clamp(0.875rem,1.2vw,1rem)] max-w-[480px]">
                       {item.subtitle}
                     </p>
-                    <div className="font-mono text-xs text-[var(--color-text-subtle)] tracking-wider uppercase self-start mt-2">
-                      [ {item.counter} → ]
-                    </div>
                   </div>
 
                   {/* Right: Preview Image (desktop hover-only) - PURE BORDERLESS B&W */}
                   <AnimatePresence mode="wait">
-                    {window.matchMedia('(min-width: 1024px)').matches && isHovered && (
+                    {isDesktop && isHovered && (
                       <motion.div
                         key="preview"
                         initial={{ opacity: 0, scale: 0.95, x: 30 }}
@@ -164,13 +160,13 @@ export function InteractiveIndexSection() {
                           scale: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
                           x: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
                         }}
-                        className="absolute right-8 lg:right-12 top-1/2 -translate-y-1/2 w-[380px] aspect-[16/10] pointer-events-none z-10"
+                        className="absolute right-8 lg:right-12 top-1/2 -translate-y-1/2 w-[360px] xl:w-[420px] aspect-[16/10] pointer-events-none z-10"
                         style={{ willChange: 'transform, opacity' }}
                       >
                         <CinemaMedia
                           src={item.image}
                           aspectRatio={16 / 10}
-                          className="w-full h-full rounded-none object-cover"
+                          className="w-full h-full rounded-none object-cover grayscale contrast-125"
                         />
                       </motion.div>
                     )}
@@ -179,20 +175,20 @@ export function InteractiveIndexSection() {
 
                 {/* Mobile expanded preview - tap to reveal */}
                 <AnimatePresence mode="wait">
-                  {!window.matchMedia('(min-width: 1024px)').matches && isMobileExpanded && (
+                  {!isDesktop && isMobileExpanded && (
                     <motion.div
                       key={`mobile-preview-${index}`}
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
                       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                      className="mt-6 border-t border-[var(--color-border)] pt-6 overflow-hidden"
+                      className="mt-6 border-t border-white/15 pt-6 overflow-hidden min-h-[44px]"
                     >
                       <div className="aspect-[16/9] w-full">
                         <CinemaMedia
                           src={item.image}
                           aspectRatio={16 / 9}
-                          className="w-full h-full rounded-none object-cover"
+                          className="w-full h-full rounded-none object-cover grayscale contrast-125"
                         />
                       </div>
                     </motion.div>
@@ -201,7 +197,7 @@ export function InteractiveIndexSection() {
 
                 {/* Bottom hairline for last row */}
                 {isLast && (
-                  <div className="border-b border-[var(--color-border)]" />
+                  <div className="border-b border-white/15" />
                 )}
               </motion.div>
             );
