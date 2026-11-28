@@ -1,5 +1,5 @@
-import { createContext, useContext, useState, ReactNode, useCallback } from 'react';
-import { NumericPreloader } from '@/components/ui/NumericPreloader';
+import { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
+import { NumericPreloader } from '@/components/motion/NumericPreloader';
 
 export interface PreloaderContextValue {
   isPreloaderComplete: boolean;
@@ -10,16 +10,42 @@ export const PreloaderContext = createContext<PreloaderContextValue | undefined>
 
 export function PreloaderProvider({ children }: { children: ReactNode }) {
   const [isPreloaderComplete, setIsPreloaderComplete] = useState(false);
+  const [shouldShowPreloader, setShouldShowPreloader] = useState(true);
+
+  // Check sessionStorage on mount to skip preloader on subsequent visits
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const hasSeenPreloader = sessionStorage.getItem('preloader_seen');
+      if (hasSeenPreloader) {
+        setIsPreloaderComplete(true);
+        setShouldShowPreloader(false);
+      }
+    }
+  }, []);
 
   // Stable reference for setPreloaderComplete
   const stableSetPreloaderComplete = useCallback((complete: boolean) => {
     setIsPreloaderComplete(complete);
+    if (complete && typeof window !== 'undefined') {
+      sessionStorage.setItem('preloader_seen', 'true');
+    }
   }, []);
 
   // Handle preloader completion
   const handlePreloaderComplete = useCallback(() => {
     setIsPreloaderComplete(true);
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('preloader_seen', 'true');
+    }
   }, []);
+
+  if (!shouldShowPreloader) {
+    return (
+      <PreloaderContext.Provider value={{ isPreloaderComplete: true, setPreloaderComplete: stableSetPreloaderComplete }}>
+        <div style={{ willChange: 'transform' }}>{children}</div>
+      </PreloaderContext.Provider>
+    );
+  }
 
   return (
     <PreloaderContext.Provider value={{ isPreloaderComplete, setPreloaderComplete: stableSetPreloaderComplete }}>

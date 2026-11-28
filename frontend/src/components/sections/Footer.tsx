@@ -64,7 +64,7 @@ export function Footer() {
         </div>
 
         {/* Single bottom hairline bar */}
-        <div className="px-4 md:px-8 py-6 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-400">
+        <div className="px-4 md:px-8 py-6 md:py-8 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-400">
           {/* Copyright */}
           <div className="flex-shrink-0">
             <p className="text-neutral-400">

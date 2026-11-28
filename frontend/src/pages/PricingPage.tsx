@@ -6,8 +6,29 @@ import { motion } from 'framer-motion';
 
 const tiers = [
   {
-    id: 'independent',
+    id: 'founding',
     number: '01',
+    label: 'FOUNDING MEMBER',
+    price: 0,
+    period: '',
+    description: 'Early access — free for 60 days, then grandfathered pricing.',
+    features: [
+      '0% platform commission (lifetime)',
+      'Verified archive listing',
+      'Direct client proposals',
+      'Advanced project filters & alerts',
+      'Full AI tool suite access',
+      'Priority support channel',
+      'Founding member badge on profile',
+      'Lock in $0/mo for 60 days, then $29/mo',
+    ],
+    cta: 'ACTIVATE FREE PRO →',
+    accent: true,
+    badge: 'FREE BETA',
+  },
+  {
+    id: 'independent',
+    number: '02',
     label: 'INDEPENDENT',
     price: 0,
     period: '/MO',
@@ -24,7 +45,7 @@ const tiers = [
   },
   {
     id: 'studio',
-    number: '02',
+    number: '03',
     label: 'STUDIO',
     price: 49,
     period: '/MO',
@@ -39,26 +60,6 @@ const tiers = [
       'Advanced analytics',
     ],
     cta: 'ACTIVATE STUDIO',
-    accent: true,
-  },
-  {
-    id: 'enterprise',
-    number: '03',
-    label: 'ENTERPRISE',
-    price: 199,
-    period: '/MO',
-    description: 'For firms operating at institutional scale.',
-    features: [
-      'Custom procurement workflows',
-      'NDA & IP vaults',
-      '24h architectural curation',
-      'Unlimited team seats',
-      'Custom project filters + alerts',
-      'Full AI tool suite + API access',
-      'Custom reporting & analytics',
-      'Dedicated success manager',
-    ],
-    cta: 'CONTACT SALES',
     accent: false,
   },
 ];
@@ -97,6 +98,13 @@ function TierCard({ tier, index }: { tier: typeof tiers[0]; index: number }) {
       <div className="absolute -top-3 left-6 z-10 px-3 py-1 bg-[#050505] border border-white/15 font-mono text-xs tracking-wider">
         {tier.number}
       </div>
+
+      {/* Free Beta Badge */}
+      {tier.badge && (
+        <div className="absolute -top-3 right-6 z-10 px-3 py-1 bg-white/10 border border-white/20 font-mono text-[9px] tracking-widest uppercase text-white">
+          {tier.badge}
+        </div>
+      )}
 
       <div className="p-6 lg:p-8 flex-1 flex flex-col">
         {/* Tier Label & Description */}
@@ -151,16 +159,16 @@ export function PricingPage() {
 
   const faqs = [
     {
-      question: 'What payment methods are accepted?',
-      answer: 'All major credit cards (Visa, Mastercard, American Express), PayPal, and bank transfers for annual Enterprise plans.',
+      question: 'What is the Free Beta / Founding Member tier?',
+      answer: 'Founding Members get lifetime 0% platform commission, full AI tool suite access, and all premium features free for 60 days. After 60 days, the tier converts to $29/mo (grandfathered from $49/mo). No credit card required to activate.',
     },
     {
       question: 'Can I change tiers later?',
-      answer: 'Yes. Upgrades take effect immediately with prorated billing. Downgrades apply at the start of your next billing cycle.',
+      answer: 'Yes. You can upgrade or downgrade at any time. Founding Members who activated during the Free Beta keep their 0% commission rate for life.',
     },
     {
-      question: 'What happens when I exceed my bid limit?',
-      answer: 'Independent tier: new bids pause until the weekly reset. Studio and Enterprise tiers have unlimited bids.',
+      question: 'What happens after the 60-day Free Beta period?',
+      answer: 'Your account automatically transitions to the Founding Member plan at $29/mo (regularly $49/mo). You can cancel anytime before the 60 days end with no charge.',
     },
     {
       question: 'Is there a trial for Studio tier?',
@@ -197,11 +205,11 @@ export function PricingPage() {
                 transition: 'opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s',
               }}
             >
-              <span>Architectural</span>
+              <span>Pricing for</span>
               <br />
-              <span>tiers for</span>
+              <span>Digital & Creative</span>
               <br />
-              <span>every practice</span>
+              <span>Talent</span>
             </h1>
 
             {/* Editorial subheadline */}

@@ -10,11 +10,11 @@ interface NumericPreloaderProps {
 }
 
 const CURTAIN_COUNT = 5;
-const COUNTER_DURATION = 550;      // 550ms counter: 000 → 100
-const LOGO_DRAW_DURATION = 0.55;   // 550ms logo path draw
-const CURTAIN_DURATION = 0.35;     // 350ms curtain retraction (faster)
-const STAGGER_DELAY = 50;          // 50ms stagger between curtains (faster)
-const FAILSAFE_TIMEOUT = 1100;     // 1100ms hard failsafe (target unmount ~950ms)
+const COUNTER_DURATION = 300;      // 300ms counter: 000 → 100
+const LOGO_DRAW_DURATION = 0.30;   // 300ms logo path draw
+const CURTAIN_DURATION = 0.20;     // 200ms curtain retraction
+const STAGGER_DELAY = 20;          // 20ms stagger between curtains
+const FAILSAFE_TIMEOUT = 700;      // 700ms hard failsafe (target unmount ~600ms)
 const CURTAIN_EASE = [0.76, 0, 0.24, 1] as const;
 const COUNTER_EASE = (t: number) => 1 - Math.pow(1 - t, 4);
 const LOGO_EASE = [0.16, 1, 0.3, 1] as const;
