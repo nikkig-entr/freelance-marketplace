@@ -67,7 +67,7 @@ export function LoginPage() {
           <span className="font-mono text-xs text-white/70 tracking-wider uppercase block mb-4">
             Sign In
           </span>
-          <h1 className="font-['Syne'] font-extrabold text-white uppercase tracking-[-0.03em] leading-[0.92] text-[clamp(2.2rem,5.8vw,6rem)] break-words max-w-full"
+          <h1 className="font-['Syne'] font-extrabold text-white uppercase tracking-[-0.03em] leading-[0.92] text-[clamp(2.2rem,5.8vw,6rem)] break-normal max-w-full"
             style={{
               opacity: isVisible ? 1 : 0,
               transform: isVisible ? 'translateY(0)' : 'translateY(30px)',
@@ -93,7 +93,7 @@ export function LoginPage() {
           <span className="font-mono text-xs text-white/70 tracking-wider uppercase block mb-2">
             Sign In
           </span>
-          <h1 className="font-['Syne'] font-extrabold text-white uppercase tracking-[-0.03em] leading-[0.92] text-[clamp(2.2rem,5.8vw,6rem)] break-words max-w-full"
+          <h1 className="font-['Syne'] font-extrabold text-white uppercase tracking-[-0.03em] leading-[0.92] text-[clamp(2.2rem,5.8vw,6rem)] break-normal max-w-full"
             style={{
               opacity: isVisible ? 1 : 0,
               transform: isVisible ? 'translateY(0)' : 'translateY(30px)',
@@ -122,12 +122,12 @@ export function LoginPage() {
                 FREELANCEHUB
               </span>
             </Link>
-            <h1 className="font-['Syne'] font-extrabold text-white uppercase tracking-[-0.03em] leading-[0.92] text-[clamp(2.2rem,5.8vw,6rem)] break-words max-w-full mb-4">
+            <h1 className="font-['Syne'] font-extrabold text-white uppercase tracking-[-0.03em] leading-[0.92] text-[clamp(2.2rem,5.8vw,6rem)] break-normal max-w-full mb-4">
               <span>Sign</span>
               <br />
               <span>in</span>
             </h1>
-            <SplitTextReveal splitBy="words" className="mt-6 font-['Instrument_Serif'] italic font-light text-white/50 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.2vw,1.125rem)]">
+            <SplitTextReveal className="mt-6 font-['Instrument_Serif'] italic font-light text-white/50 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.2vw,1.125rem)]">
               Enter your credentials to access the archive
             </SplitTextReveal>
           </div>

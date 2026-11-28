@@ -90,7 +90,7 @@ const SLIDES: SliceItem[] = [
 ];
 
 export function SliceStripGallery() {
-  const [activeIdx, setActiveIdx] = useState<number | null>(0); // Default to 0 so slice 1 is expanded initially
+  const [activeIdx, setActiveIdx] = useState<number>(0); // Default to 0 so slice 1 is expanded initially
   const [isMobile, setIsMobile] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const { openCaseModal } = useInteractiveOverlay();
@@ -110,7 +110,7 @@ export function SliceStripGallery() {
 
   const handleSliceClick = useCallback((index: number) => {
     if (isMobile) {
-      setActiveIdx((prev) => (prev === index ? null : index));
+      setActiveIdx((prev) => (prev === index ? 0 : index));
     } else {
       // Open case modal on desktop click
       const slide = visibleSlides[index];
@@ -140,7 +140,7 @@ export function SliceStripGallery() {
     }
   }, [isMobile]);
 
-  const activeSlide = useMemo(() => SLIDES[activeIdx ?? 0], [activeIdx]);
+  const activeSlide = useMemo(() => SLIDES[activeIdx], [activeIdx]);
 
   return (
     <section
@@ -165,7 +165,7 @@ export function SliceStripGallery() {
             </div>
             {/* Active counter */}
             <span className="text-white font-medium">
-              {String((activeIdx ?? 0) + 1).padStart(2, '0')} / {isMobile ? '05' : '08'}
+              {String(activeIdx + 1).padStart(2, '0')} / {isMobile ? '05' : '08'}
             </span>
           </div>
         </div>
@@ -183,14 +183,14 @@ export function SliceStripGallery() {
             </span>
             <AnimatePresence mode="wait">
               <motion.p
-                key={activeIdx ?? 'none'}
+                key={activeIdx}
                 className="font-mono text-[11px] md:text-sm text-neutral-400 tracking-[0.22em] uppercase text-right"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               >
-                {activeIdx !== null ? `${activeSlide.number} — ${activeSlide.title}` : 'HOVER A SLICE TO REVEAL'}
+                {activeSlide ? `${activeSlide.number} — ${activeSlide.title}` : 'HOVER A SLICE TO REVEAL'}
               </motion.p>
             </AnimatePresence>
           </div>
@@ -199,7 +199,7 @@ export function SliceStripGallery() {
 
       {/* Pure, Text-Free Vertical Slices — Pure CSS Flexbox Accordion */}
       <div
-        className="flex w-full h-[300px] sm:h-[380px] md:h-[460px] gap-1.5 overflow-hidden"
+        className="relative z-30 flex w-full h-[300px] sm:h-[380px] md:h-[460px] gap-1.5 overflow-hidden"
         role="list"
         aria-label="Architectural discipline slices"
         onMouseLeave={handleStripMouseLeave}
@@ -211,6 +211,7 @@ export function SliceStripGallery() {
             <div
               key={item.id}
               onMouseEnter={() => handleSliceMouseEnter(index)}
+              onPointerEnter={() => handleSliceMouseEnter(index)}
               onClick={() => handleSliceClick(index)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -218,10 +219,10 @@ export function SliceStripGallery() {
                   handleSliceClick(index);
                 }
               }}
-              className="min-w-0 h-full overflow-hidden relative cursor-pointer bg-[#0D0D0D] select-none"
+              className="shrink-0 min-w-0 h-full overflow-hidden relative cursor-pointer bg-[#0D0D0D] select-none"
               style={{
-                flex: activeIdx === index ? '4.8 1 0%' : '0.75 1 0%',
-                transition: 'flex 550ms cubic-bezier(0.16, 1, 0.3, 1)',
+                width: isMobile ? (isActive ? '52%' : '12%') : (isActive ? '44%' : '8%'),
+                transition: 'width 500ms cubic-bezier(0.22, 1, 0.36, 1)',
               }}
               role="button"
               tabIndex={0}
@@ -246,7 +247,7 @@ export function SliceStripGallery() {
               />
 
               {/* Mobile collapsed indicator - only number visible */}
-              {isMobile && !isActive && activeIdx !== index && (
+              {isMobile && !isActive && (
                 <div className="relative z-10 flex items-center justify-center h-full">
                   <span className="font-mono text-xs md:text-sm tracking-wider text-white/70 writing-mode vertical-rl text-orientation: mixed">
                     {item.number}

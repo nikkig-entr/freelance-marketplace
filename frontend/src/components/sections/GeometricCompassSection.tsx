@@ -472,7 +472,7 @@ export function GeometricCompassSection() {
           transition: 'opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s',
         }}
       >
-        <SplitTextReveal splitBy="words" className="font-editorial italic font-light text-neutral-400 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.5vw,1.25rem)] max-w-2xl mx-auto">
+        <SplitTextReveal className="font-editorial italic font-light text-neutral-400 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.5vw,1.25rem)] max-w-2xl mx-auto">
           Precision geometry guides every match. Zero friction. Zero compromises.
         </SplitTextReveal>
       </div>

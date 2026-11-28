@@ -112,7 +112,7 @@ export function HeroSection() {
 
         {/* Bottom hairline bar */}
         <div className="border-t border-white/15 pt-6 mt-6 flex flex-col md:flex-row justify-between items-start md:items-end gap-6 pointer-events-auto">
-          <SplitTextReveal splitBy="words" className="max-w-md text-sm text-neutral-400 leading-relaxed font-['Instrument_Serif'] italic">
+          <SplitTextReveal className="max-w-md text-sm text-neutral-400 leading-relaxed font-['Instrument_Serif'] italic">
             Every professional vetted. Every project curated with precision.
           </SplitTextReveal>
           <Link

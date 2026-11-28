@@ -98,7 +98,6 @@ export function InteractiveIndexSection() {
                 const isAdjacentHovered = hoveredIndex !== null && hoveredIndex !== index;
                 const isMobileExpanded = mobileExpandedIndex === index;
                 const isLast = index === indexItems.length - 1;
-                const isDesktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
 
                 return (
                   <motion.div
@@ -109,21 +108,15 @@ export function InteractiveIndexSection() {
                       transition: 'opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
                     }}
                     onMouseEnter={() => {
-                      if (window.matchMedia('(pointer: fine)').matches) {
-                        setHoveredIndex(index);
-                        setMobileExpandedIndex(null);
-                      }
+                      setHoveredIndex(index);
+                      setMobileExpandedIndex(null);
                     }}
                     onMouseLeave={() => {
-                      if (window.matchMedia('(pointer: fine)').matches) {
-                        setHoveredIndex(null);
-                      }
+                      setHoveredIndex(null);
                     }}
                     onClick={() => {
-                      if (!window.matchMedia('(pointer: fine)').matches) {
-                        setMobileExpandedIndex((prev) => (prev === index ? null : index));
-                        setHoveredIndex(null);
-                      }
+                      setMobileExpandedIndex((prev) => (prev === index ? null : index));
+                      setHoveredIndex(null);
                     }}
                   >
                     {/* Row Content */}
@@ -150,7 +143,7 @@ export function InteractiveIndexSection() {
 
                     {/* Mobile expanded preview - tap to reveal */}
                     <AnimatePresence mode="wait">
-                      {!isDesktop && isMobileExpanded && (
+                      {isMobileExpanded && (
                         <motion.div
                           key={`mobile-preview-${index}`}
                           initial={{ opacity: 0, height: 0 }}
@@ -181,7 +174,7 @@ export function InteractiveIndexSection() {
           </div>
 
           {/* Right: Preview Container - Desktop only */}
-          <div className="hidden lg:flex items-center justify-center w-[380px] xl:w-[440px] aspect-[16/10] shrink-0 overflow-hidden bg-[#0D0D0D] border border-white/15">
+          <div className="hidden lg:flex items-center justify-center w-[380px] xl:w-[440px] aspect-[16/10] shrink-0 overflow-hidden bg-[#0D0D0D] border border-white/15 relative z-30">
             <AnimatePresence mode="wait">
               {hoveredIndex !== null ? (
                 <motion.div

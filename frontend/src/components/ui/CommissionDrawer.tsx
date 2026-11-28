@@ -213,7 +213,7 @@ export function CommissionDrawer() {
                     value={formData.fullName}
                     onChange={(e) => handleInputChange('fullName', e.target.value)}
                     error={errors.fullName}
-                    className="border-b border-white/15 focus:border-white bg-transparent px-0 py-3 text-lg placeholder:text-neutral-600 font-sans"
+                    className="border border-white/15 focus:border-white bg-[#0D0D0D] px-3 py-3 text-lg placeholder:text-neutral-600 font-sans"
                   />
 
                   <Input
@@ -223,7 +223,7 @@ export function CommissionDrawer() {
                     value={formData.workEmail}
                     onChange={(e) => handleInputChange('workEmail', e.target.value)}
                     error={errors.workEmail}
-                    className="border-b border-white/15 focus:border-white bg-transparent px-0 py-3 text-lg placeholder:text-neutral-600 font-sans"
+                    className="border border-white/15 focus:border-white bg-[#0D0D0D] px-3 py-3 text-lg placeholder:text-neutral-600 font-sans"
                   />
 
                   <Input
@@ -232,7 +232,7 @@ export function CommissionDrawer() {
                     value={formData.estimatedBudget}
                     onChange={(e) => handleInputChange('estimatedBudget', e.target.value)}
                     error={errors.estimatedBudget}
-                    className="border-b border-white/15 focus:border-white bg-transparent px-0 py-3 text-lg placeholder:text-neutral-600 font-sans"
+                    className="border border-white/15 focus:border-white bg-[#0D0D0D] px-3 py-3 text-lg placeholder:text-neutral-600 font-sans"
                   />
 
                   <Textarea
@@ -241,7 +241,7 @@ export function CommissionDrawer() {
                     value={formData.projectBrief}
                     onChange={(e) => handleInputChange('projectBrief', e.target.value)}
                     error={errors.projectBrief}
-                    className="border border-white/15 focus:border-white bg-transparent px-3 py-3 text-lg placeholder:text-neutral-600 min-h-[140px] resize-y font-sans"
+                    className="border border-white/15 focus:border-white bg-[#0D0D0D] px-3 py-3 text-lg placeholder:text-neutral-600 min-h-[140px] resize-y font-sans"
                   />
                 </div>
 

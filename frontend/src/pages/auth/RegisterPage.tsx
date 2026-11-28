@@ -140,7 +140,7 @@ export function RegisterPage() {
             <h1 className="font-['Syne'] font-extrabold text-white uppercase tracking-tight leading-[1.02] text-3xl sm:text-4xl xl:text-5xl break-normal max-w-full mb-4">
               CREATE ACCOUNT
             </h1>
-            <SplitTextReveal splitBy="words" className="font-['Instrument_Serif'] italic font-light text-white/50 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.2vw,1.125rem)]">
+            <SplitTextReveal className="font-['Instrument_Serif'] italic font-light text-white/50 leading-relaxed tracking-[0.01em] text-[clamp(1rem,1.2vw,1.125rem)]">
               Join our curated network of designers and architects
             </SplitTextReveal>
           </div>

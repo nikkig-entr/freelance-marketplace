@@ -92,15 +92,15 @@ export function Hero3DMonolith({ reduceMotion = false }: Hero3DMonolithProps) {
     camera.lookAt(0, 0.2, 0);
     cameraRef.current = camera;
 
-    // Studio Lighting (Zero Glare)
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.0);
+    // Studio Lighting - 3 strong studio lights for high-contrast faceted crystal
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.1);
     scene.add(ambientLight);
 
-    const dirLight1 = new THREE.DirectionalLight(0xffffff, 2.2);
+    const dirLight1 = new THREE.DirectionalLight(0xffffff, 2.5);
     dirLight1.position.set(6, 8, 7);
     scene.add(dirLight1);
 
-    const dirLight2 = new THREE.DirectionalLight(0xffffff, 1.3);
+    const dirLight2 = new THREE.DirectionalLight(0xffffff, 1.6);
     dirLight2.position.set(-6, -4, 5);
     scene.add(dirLight2);
 
@@ -111,24 +111,25 @@ export function Hero3DMonolith({ reduceMotion = false }: Hero3DMonolithProps) {
     sculptureRef.current = sculpture;
 
     // ============ CENTRAL FACETED CRYSTAL CORE ============
-    // IcosahedronGeometry(1.1, 1) with matte graphite material
+    // IcosahedronGeometry(1.1, 1) with high-contrast faceted crystal/chrome material
     const coreGeometry = new THREE.IcosahedronGeometry(config.coreRadius, 1);
     const coreMaterial = new THREE.MeshStandardMaterial({
-      color: 0x383838,
-      roughness: 0.78,
-      metalness: 0.18,
+      color: 0x7a7a7a,
+      roughness: 0.25,
+      metalness: 0.65,
+      flatShading: true,
     });
 
     const core = new THREE.Mesh(coreGeometry, coreMaterial);
     sculpture.add(core);
     coreRef.current = core;
 
-    // Crisp #FFFFFF EdgesGeometry wireframe lines (opacity: 0.85)
+    // Crisp #FFFFFF EdgesGeometry wireframe lines (opacity: 0.75)
     const coreEdgesGeometry = new THREE.EdgesGeometry(coreGeometry);
     const coreEdgesMaterial = new THREE.LineBasicMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.75,
     });
     const coreEdges = new THREE.LineSegments(coreEdgesGeometry, coreEdgesMaterial);
     core.add(coreEdges);
@@ -137,14 +138,15 @@ export function Hero3DMonolith({ reduceMotion = false }: Hero3DMonolithProps) {
     // ============ 3 INTERLOCKING COUNTER-ROTATING GYROSCOPE RINGS ============
     const rings: RingData[] = [];
     const ringMaterial = new THREE.MeshStandardMaterial({
-      color: 0x555555,
-      roughness: 0.7,
-      metalness: 0.25,
+      color: 0x7a7a7a,
+      roughness: 0.25,
+      metalness: 0.65,
+      flatShading: true,
     });
     const ringEdgesMaterial = new THREE.LineBasicMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.75,
     });
 
     config.ringConfigs.forEach((ringConfig) => {
@@ -178,14 +180,25 @@ export function Hero3DMonolith({ reduceMotion = false }: Hero3DMonolithProps) {
     const satellites: SatelliteData[] = [];
     const satelliteGeometry = new THREE.OctahedronGeometry(config.satelliteRadius, 0);
     const satelliteMaterial = new THREE.MeshStandardMaterial({
-      color: 0xdadada,
-      roughness: 0.65,
-      metalness: 0.1,
+      color: 0x7a7a7a,
+      roughness: 0.25,
+      metalness: 0.65,
+      flatShading: true,
+    });
+    const satelliteEdgesMaterial = new THREE.LineBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.75,
     });
 
     for (let i = 0; i < config.satelliteCount; i++) {
       const baseAngle = (i / config.satelliteCount) * Math.PI * 2;
       const satellite = new THREE.Mesh(satelliteGeometry, satelliteMaterial.clone());
+
+      // Crisp #FFFFFF EdgesGeometry wireframe lines for each satellite
+      const satelliteEdgesGeometry = new THREE.EdgesGeometry(satelliteGeometry);
+      const satelliteEdges = new THREE.LineSegments(satelliteEdgesGeometry, satelliteEdgesMaterial.clone());
+      satellite.add(satelliteEdges);
 
       // Initial position on outer ring
       satellite.position.set(

@@ -103,7 +103,7 @@ export function CinemaReelSection() {
             </h2>
           </div>
           <div className="flex items-center gap-4">
-            <SplitTextReveal splitBy="chars" delay={0.5} stagger={0.02} duration={0.6} as="span" className="font-mono text-sm text-[var(--color-text-subtle)] tracking-wider">
+            <SplitTextReveal delay={0.5} duration={0.6} as="span" className="font-mono text-sm text-[var(--color-text-subtle)] tracking-wider">
               {String(activeIndex + 1).padStart(2, '0')} / {String(reelItems.length).padStart(2, '0')}
             </SplitTextReveal>
             <button

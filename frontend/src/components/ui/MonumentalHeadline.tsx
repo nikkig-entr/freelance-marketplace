@@ -125,9 +125,7 @@ const MonumentalHeadline = forwardRef<MonumentalHeadlineRef, MonumentalHeadlineP
             }}
           >
             <SplitTextReveal
-              splitBy={splitBy === 'lines' ? 'words' : splitBy}
               delay={delay + lineIndex * stagger}
-              stagger={stagger * 0.6}
               duration={duration * 0.8}
               ease={ease}
               as="span"
