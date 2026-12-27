@@ -2,10 +2,10 @@ import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'ax
 import { TokenResponse, ApiError, User, Project, Bid, Message, Transaction, Withdrawal, PaginatedResponse, RegisterData, UserPlan } from '@/types';
 
 const VITE_API_URL = (import.meta as { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL;
-if (!VITE_API_URL) {
-  throw new Error('VITE_API_URL environment variable is required. Please set it in your .env file.');
-}
-const API_BASE_URL = VITE_API_URL;
+// Статична вітрина працює без бекенду: не падаємо на завантаженні модуля,
+// а прапоруємо недоступність API для викликів, які до нього йдуть.
+export const isApiConfigured = Boolean(VITE_API_URL);
+const API_BASE_URL = VITE_API_URL ?? '';
 
 interface GenericParams {
   [key: string]: string | number | boolean | undefined | string[];
@@ -25,7 +25,7 @@ class ApiService {
       headers: {
         'Content-Type': 'application/json',
       },
-      withCredentials: true,
+      withCredentials: true, // Required for HttpOnly cookies cross-domain
     });
 
     this.setupInterceptors();
@@ -84,8 +84,8 @@ class ApiService {
 
     this.refreshPromise = (async () => {
       try {
-        const response = await axios.post<TokenResponse>(
-          `${API_BASE_URL}/auth/refresh`,
+        const response = await this.client.post<TokenResponse>(
+          '/auth/refresh',
           {},
           { withCredentials: true }
         );

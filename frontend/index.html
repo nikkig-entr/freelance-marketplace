@@ -1,16 +1,33 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="uk" class="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="FreelanceHub — Modern Freelance Marketplace. Connect with talented freelancers worldwide. Secure payments, AI tools, and zero hassle." />
-    <title>FreelanceHub — Modern Freelance Marketplace</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Clash+Display:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Space+Grotesk:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Сайти-візитівки та лендінги для локального бізнесу під ключ за 3 дні. Фіксований обсяг робіт, 2 кола правок, від 3000 грн." />
+    <meta name="theme-color" content="#050505" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Web Studio" />
+    <title>Сайти-візитівки для локального бізнесу — під ключ за 3 дні</title>
+
+    <!-- Preconnect to critical origins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Preload critical fonts with font-display: swap -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+
+    <!-- Critical CSS inline would go here in production -->
+    <style>
+      /* Critical inline CSS to prevent FOUC */
+      html, body { background: #050505; color: #FFFFFF; max-width: 100vw; overflow-x: hidden; }
+      #root { min-height: 100vh; }
+    </style>
   </head>
-  <body class="min-h-screen bg-obsidian text-cream">
+  <body class="min-h-screen bg-[#050505] text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

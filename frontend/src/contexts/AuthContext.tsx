@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
 import { User, TokenResponse, UserRole } from '../types';
-import { api } from '../services/api';
+import { api, isApiConfigured } from '../services/api';
 
 interface AuthContextType {
   user: User | null;
@@ -25,28 +25,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [tokens, setTokens] = useState<TokenResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const isAuthenticated = useMemo(() => !!user && !!tokens, [user, tokens]);
+  const isAuthenticated = useMemo(() => !!user, [user]);
 
   const loadStoredAuth = useCallback(async () => {
-    const storedAccessToken = localStorage.getItem('access_token');
-    const storedRefreshToken = localStorage.getItem('refresh_token');
-
-    if (storedAccessToken && storedRefreshToken) {
-      try {
-        const userData = await api.getCurrentUser();
-        setUser(userData);
-        setTokens({
-          access_token: storedAccessToken,
-          refresh_token: storedRefreshToken,
-          token_type: 'bearer',
-          expires_in: 900,
-        });
-      } catch {
-        localStorage.removeItem('access_token');
-        localStorage.removeItem('refresh_token');
-      }
+    if (!isApiConfigured) {
+      // Вітрина без бекенду — сесії немає, запиту до мёртвого API теж немає
+      setIsLoading(false);
+      return;
     }
-    setIsLoading(false);
+    try {
+      // With HttpOnly cookies, we just call /auth/me directly
+      const userData = await api.getCurrentUser();
+      setUser(userData);
+      // Tokens are in HttpOnly cookies, no need to store in localStorage
+      setTokens({
+        access_token: '', // HttpOnly cookie - not accessible via JS
+        refresh_token: '', // HttpOnly cookie - not accessible via JS
+        token_type: 'bearer',
+        expires_in: 900,
+      });
+    } catch {
+      // Not authenticated, that's fine
+      setUser(null);
+      setTokens(null);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
   useEffect(() => {
